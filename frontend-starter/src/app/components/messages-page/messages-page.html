@@ -15,10 +15,21 @@
   <div class="messaging-layout">
     <aside class="card member-list" aria-label="Membres">
       <h2>Membres</h2>
+      <label class="member-search">
+        Rechercher un membre
+        <input
+          #memberSearchInput
+          type="search"
+          [value]="memberSearch()"
+          (input)="memberSearch.set(memberSearchInput.value)"
+          placeholder="Nom ou prénom"
+          autocomplete="off"
+        />
+      </label>
       @if (loadingMembers()) {
         <p>Chargement des membres…</p>
       }
-      @for (member of members(); track member.id) {
+      @for (member of filteredMembers(); track member.id) {
         <button
           type="button"
           class="member-button"
@@ -39,7 +50,11 @@
         </button>
       } @empty {
         @if (!loadingMembers()) {
-          <p>Aucun autre membre pour le moment.</p>
+          @if (members().length === 0) {
+            <p>Aucun autre membre pour le moment.</p>
+          } @else {
+            <p>Aucun membre ne correspond à cette recherche.</p>
+          }
         }
       }
     </aside>

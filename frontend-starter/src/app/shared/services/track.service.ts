@@ -9,9 +9,10 @@ import { Observable } from 'rxjs';
 export class TrackService {
   private readonly http = inject(HttpClient);
 
-  list(page = 1, limit = 5) {
+  list(page = 1, limit = 5, search = '') {
+    const query = search.trim();
     return this.http.get<Page<Track>>('/api/tracks', {
-      params: { page, limit },
+      params: { page, limit, ...(query ? { search: query } : {}) },
     });
   }
 

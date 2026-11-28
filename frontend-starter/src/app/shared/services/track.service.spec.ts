@@ -28,6 +28,27 @@ describe('TrackService upload progress', () => {
     injector.destroy();
   });
 
+  it('sends a trimmed search term to the tracks endpoint', () => {
+    const get = vi.fn(() => of({
+      items: [],
+      page: 1,
+      limit: 5,
+      total: 0,
+      pages: 1,
+    }));
+    const injector = Injector.create({
+      providers: [{ provide: HttpClient, useValue: { get } }],
+    });
+    const service = runInInjectionContext(injector, () => new TrackService());
+
+    service.list(1, 5, '  riff  ').subscribe();
+
+    expect(get).toHaveBeenCalledWith('/api/tracks', {
+      params: { page: 1, limit: 5, search: 'riff' },
+    });
+    injector.destroy();
+  });
+
   it('requests the personal audio library without community downloads', () => {
     const get = vi.fn(() => of([]));
     const injector = Injector.create({

@@ -116,4 +116,27 @@ describe('TracksPageComponent upload progress', () => {
     component.dismissSnackBar();
     injector.destroy();
   });
+
+  it('resets pagination and searches the complete library through the service', () => {
+    const service = {
+      list: vi.fn(() => of({
+        items: [],
+        page: 1,
+        limit: 5,
+        total: 0,
+        pages: 1,
+      })),
+    };
+    const injector = Injector.create({
+      providers: [{ provide: TrackService, useValue: service }],
+    });
+    const component = runInInjectionContext(injector, () => new TracksPageComponent());
+    component.page.set(3);
+
+    component.searchTracks('guitar riff');
+
+    expect(component.page()).toBe(1);
+    expect(service.list).toHaveBeenLastCalledWith(1, 5, 'guitar riff');
+    injector.destroy();
+  });
 });

@@ -87,4 +87,24 @@ describe('AuthService', () => {
     });
     injector.destroy();
   });
+
+  it('requests a password-reset email and submits a new password with its token', () => {
+    const post = vi.fn((_url: string, _body: object) => of({ message: 'ok' }));
+    const { injector, service } = createService({ post });
+
+    service.requestPasswordReset('member@example.com').subscribe();
+    service.confirmPasswordReset('reset-token', 'NewPassword123!').subscribe();
+
+    expect(post).toHaveBeenNthCalledWith(
+      1,
+      '/api/auth/password-reset/request',
+      { email: 'member@example.com' },
+    );
+    expect(post).toHaveBeenNthCalledWith(
+      2,
+      '/api/auth/password-reset/confirm',
+      { token: 'reset-token', password: 'NewPassword123!' },
+    );
+    injector.destroy();
+  });
 });

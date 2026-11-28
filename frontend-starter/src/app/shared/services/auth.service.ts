@@ -47,6 +47,20 @@ export class AuthService {
       .pipe(tap((response) => this.storeAuthentication(response)));
   }
 
+  requestPasswordReset(email: string) {
+    return this.http.post<{ message: string }>(
+      '/api/auth/password-reset/request',
+      { email },
+    );
+  }
+
+  confirmPasswordReset(token: string, password: string) {
+    return this.http.post<{ message: string }>(
+      '/api/auth/password-reset/confirm',
+      { token, password },
+    );
+  }
+
   profile() {
     return this.http
       .get<User>('/api/users/me')

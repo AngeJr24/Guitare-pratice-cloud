@@ -1,0 +1,24 @@
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+/** Adds the bearer token to protected API requests. */
+export const authInterceptor = (request, next) => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    const token = auth.token() ?? localStorage.getItem('gpc_token');
+    if (token) {
+        auth.token.set(token);
+    }
+    return next(token
+        ? request.clone({
+            setHeaders: { Authorization: `Bearer ${token}` },
+        })
+        : request).pipe(catchError((error) => {
+        if (error.status === 401 && !request.url.includes('/api/auth/')) {
+            auth.logout();
+            void router.navigateByUrl('/login');
+        }
+        return throwError(() => error);
+    }));
+};

@@ -37,7 +37,7 @@
       }
       @if (!uploadLoading() && uploadProgress() === 100 && uploadSuccess()) {
         <label class="upload-progress" for="track-upload-progress">
-          Enregistrement confirmé par le serveur : 100 %
+          Enregistrement efféctué avec succès : 100 %
           <progress id="track-upload-progress" max="100" value="100"></progress>
         </label>
       }
@@ -61,12 +61,14 @@
       </p>
 
       <label class="field filter-field">
-        <span>Filtrer par titre</span>
+        <span>Rechercher dans toute la bibliothèque</span>
         <input
           type="search"
           [value]="filter()"
-          (input)="filter.set($any($event.target).value)"
-          placeholder="Rechercher une piste"
+          (input)="searchTracks($any($event.target).value)"
+          maxlength="100"
+          placeholder="Titre ou nom du fichier"
+          aria-label="Rechercher une piste dans toute la bibliothèque audio"
         />
       </label>
 
@@ -103,7 +105,9 @@
           </article>
         } @empty {
           @if (!loading()) {
-            <p class="empty-state">Aucune piste ne correspond au filtre.</p>
+            <p class="empty-state">
+              {{ filter().trim() ? 'Aucune piste ne correspond à la recherche.' : 'Votre bibliothèque ne contient aucune piste.' }}
+            </p>
           }
         }
       </div>

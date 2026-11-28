@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { Track } from '../../shared/models/track.model';
 import { SnackBarComponent } from '../../shared/components/snack-bar/snack-bar';
 import { TrackService } from '../../shared/services/track.service';
@@ -48,6 +49,7 @@ export class TracksPageComponent implements OnDestroy {
   readonly title = new FormControl('', { nonNullable: true });
   file?: File;
   private snackBarTimer?: ReturnType<typeof setTimeout>;
+  private tracksRequest?: Subscription;
 
   constructor() {
     this.load();
@@ -57,6 +59,7 @@ export class TracksPageComponent implements OnDestroy {
     if (this.snackBarTimer) {
       clearTimeout(this.snackBarTimer);
     }
+    this.tracksRequest?.unsubscribe();
 
     const previousUrl = this.audioUrl();
     if (previousUrl) {
@@ -86,9 +89,10 @@ export class TracksPageComponent implements OnDestroy {
   }
 
   load(): void {
+    this.tracksRequest?.unsubscribe();
     this.loading.set(true);
     this.listError.set(null);
-    this.service.list(this.page(), 5).subscribe({
+    this.tracksRequest = this.service.list(this.page(), 5, this.filter()).subscribe({
       next: (response) => {
         if (this.page() > response.pages) {
           this.page.set(response.pages);
@@ -108,6 +112,12 @@ export class TracksPageComponent implements OnDestroy {
         this.loading.set(false);
       },
     });
+  }
+
+  searchTracks(query: string): void {
+    this.filter.set(query);
+    this.page.set(1);
+    this.load();
   }
 
   go(page: number): void {

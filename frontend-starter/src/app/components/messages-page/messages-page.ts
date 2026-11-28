@@ -1,10 +1,24 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Subscription, catchError, switchMap, timer } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { MessagingService } from '../../shared/services/messaging.service';
 import { DirectMessage, SocialMember } from '../../shared/models/messaging.model';
+
+function normalizeMemberName(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export function filterMembersByName(
+  members: SocialMember[],
+  search: string,
+): SocialMember[] {
+  const query = normalizeMemberName(search.trim());
+  return members.filter((member) =>
+    normalizeMemberName(member.name).includes(query),
+  );
+}
 
 @Component({
   imports: [DatePipe, ReactiveFormsModule],
@@ -16,6 +30,10 @@ export class MessagesPageComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
 
   readonly members = signal<SocialMember[]>([]);
+  readonly memberSearch = signal('');
+  readonly filteredMembers = computed(() =>
+    filterMembersByName(this.members(), this.memberSearch()),
+  );
   readonly selectedMember = signal<SocialMember | null>(null);
   readonly messages = signal<DirectMessage[]>([]);
   readonly avatarUrls = signal<Record<string, string>>({});

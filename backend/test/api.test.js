@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
@@ -12,11 +13,20 @@ import { Post } from "../src/models/Post.js";
 import { Comment } from "../src/models/Comment.js";
 import { Message } from "../src/models/Message.js";
 import { Playlist } from "../src/models/Playlist.js";
+import { createPasswordResetMailer } from "../src/services/password-reset-mailer.js";
 
 let server, base;
+const sentPasswordResetEmails = [];
 
 test.before(async () => {
-  server = createApp().listen(0);
+  server = createApp({
+    passwordResetMailer: {
+      publicAppUrl: new URL("http://localhost:4200"),
+      sendPasswordResetEmail: async (message) => {
+        sentPasswordResetEmails.push(message);
+      },
+    },
+  }).listen(0);
   await new Promise((r) => server.once("listening", r));
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -1239,6 +1249,70 @@ test("les membres exposent les métadonnées publiques de leur photo", async () 
   }
 });
 
+test("la recherche des pistes est limitée au membre et échappe les motifs regex", async () => {
+  const userId = new mongoose.Types.ObjectId().toString();
+  const token = jwt.sign(
+    { sub: userId },
+    process.env.JWT_SECRET || "tp1-development-secret",
+  );
+  const originalFind = Track.find;
+  const originalCountDocuments = Track.countDocuments;
+  let findFilter;
+  let countFilter;
+  let findCalls = 0;
+  const query = {
+    sort() {
+      return this;
+    },
+    skip() {
+      return this;
+    },
+    limit() {
+      return this;
+    },
+    select() {
+      return this;
+    },
+    lean: async () => [],
+  };
+  Track.find = (filter) => {
+    findCalls += 1;
+    findFilter = filter;
+    return query;
+  };
+  Track.countDocuments = async (filter) => {
+    countFilter = filter;
+    return 0;
+  };
+
+  try {
+    const response = await fetch(
+      `${base}/api/tracks?${new URLSearchParams({ search: "riff.*" })}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    assert.equal(response.status, 200);
+    assert.equal(findCalls, 1);
+    assert.equal(findFilter.ownerId, userId);
+    assert.deepEqual(findFilter.$and[0], {
+      $or: [{ category: "uploaded" }, { category: { $exists: false } }],
+    });
+    const titleRegex = findFilter.$and[1].$or[0].title;
+    assert.equal(titleRegex.source, "riff\\.\\*");
+    assert.equal(titleRegex.flags, "i");
+    assert.deepEqual(countFilter, findFilter);
+
+    const invalidResponse = await fetch(
+      `${base}/api/tracks?${new URLSearchParams({ search: "x".repeat(101) })}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    assert.equal(invalidResponse.status, 400);
+    assert.equal(findCalls, 1);
+  } finally {
+    Track.find = originalFind;
+    Track.countDocuments = originalCountDocuments;
+  }
+});
+
 test("photo de profil : ajout, remplacement, lecture et suppression", async () => {
   const userId = new mongoose.Types.ObjectId().toString();
   const token = jwt.sign(
@@ -1655,4 +1729,176 @@ test("une publication multipart enregistre les métadonnées du média", async (
       );
     }
   }
+});
+
+test("hachage d’un nouveau mot de passe lors d’une modification de compte existant", async () => {
+  const user = new User({
+    name: "Compte existant",
+    email: "existing@example.test",
+  });
+  user.isNew = false;
+  user.passwordHash = await bcrypt.hash("AncienMotdepasse1!", 10);
+  user.password = "NouveauMotdepasse2!";
+
+  await user.validate();
+
+  assert.equal(await user.verifyPassword("NouveauMotdepasse2!"), true);
+  assert.equal(await user.verifyPassword("AncienMotdepasse1!"), false);
+});
+
+test("demande de réinitialisation envoie un jeton haché et ne révèle pas les comptes inconnus", async () => {
+  const originalFindOne = User.findOne;
+  const savedUser = {
+    name: "Membre",
+    email: "member@example.test",
+    passwordResetTokenHash: null,
+    passwordResetExpiresAt: null,
+    save: async () => {},
+  };
+  sentPasswordResetEmails.length = 0;
+  User.findOne = async (filter) => {
+    assert.deepEqual(filter, { email: "member@example.test" });
+    return savedUser;
+  };
+
+  try {
+    const response = await fetch(`${base}/api/auth/password-reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "  MEMBER@example.test " }),
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 202);
+    assert.match(body.message, /Si un compte est associé/);
+    assert.equal(sentPasswordResetEmails.length, 1);
+    const resetUrl = new URL(sentPasswordResetEmails[0].resetUrl);
+    const rawToken = resetUrl.searchParams.get("token");
+    assert.match(rawToken, /^[a-f0-9]{64}$/);
+    assert.equal(savedUser.passwordResetTokenHash, crypto
+      .createHash("sha256")
+      .update(rawToken)
+      .digest("hex"));
+    assert.ok(savedUser.passwordResetExpiresAt > new Date());
+    assert.ok(savedUser.passwordResetExpiresAt <= new Date(Date.now() + 30 * 60 * 1000));
+
+    User.findOne = async () => null;
+    const unknownResponse = await fetch(`${base}/api/auth/password-reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "unknown@example.test" }),
+    });
+    const unknownBody = await unknownResponse.json();
+    assert.equal(unknownResponse.status, response.status);
+    assert.equal(unknownBody.message, body.message);
+    assert.equal(sentPasswordResetEmails.length, 1);
+  } finally {
+    User.findOne = originalFindOne;
+    sentPasswordResetEmails.length = 0;
+  }
+});
+
+test("confirmation de réinitialisation consomme le jeton et change le mot de passe", async () => {
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  const resetToken = crypto.randomBytes(32).toString("hex");
+  const resetUser = {
+    password: "",
+    savedPassword: "",
+    save: async function () {
+      this.savedPassword = this.password;
+    },
+  };
+  let filter;
+  let update;
+  User.findOneAndUpdate = async (query, changes) => {
+    filter = query;
+    update = changes;
+    return resetUser;
+  };
+
+  try {
+    const response = await fetch(`${base}/api/auth/password-reset/confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: resetToken,
+        password: "NouveauMotdepasse2!",
+      }),
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.match(body.message, /Mot de passe modifié/);
+    assert.equal(
+      filter.passwordResetTokenHash,
+      crypto.createHash("sha256").update(resetToken).digest("hex"),
+    );
+    assert.ok(filter.passwordResetExpiresAt.$gt instanceof Date);
+    assert.deepEqual(update, {
+      $unset: {
+        passwordResetTokenHash: 1,
+        passwordResetExpiresAt: 1,
+      },
+    });
+    assert.equal(resetUser.savedPassword, "NouveauMotdepasse2!");
+
+    User.findOneAndUpdate = async () => null;
+    const reusedResponse = await fetch(`${base}/api/auth/password-reset/confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: resetToken,
+        password: "EncoreUnMotdepasse3!",
+      }),
+    });
+    assert.equal(reusedResponse.status, 400);
+  } finally {
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("réinitialisation indisponible sans transport SMTP configuré", async () => {
+  const disabledServer = createApp({ passwordResetMailer: null }).listen(0);
+  await new Promise((resolve) => disabledServer.once("listening", resolve));
+  const disabledBase = `http://127.0.0.1:${disabledServer.address().port}`;
+  const originalFindOne = User.findOne;
+  let accountLookups = 0;
+  User.findOne = async () => {
+    accountLookups += 1;
+    return null;
+  };
+
+  try {
+    const response = await fetch(`${disabledBase}/api/auth/password-reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "member@example.test" }),
+    });
+
+    assert.equal(response.status, 503);
+    assert.equal(accountLookups, 0);
+  } finally {
+    User.findOne = originalFindOne;
+    await new Promise((resolve, reject) =>
+      disabledServer.close((error) => error ? reject(error) : resolve()),
+    );
+  }
+});
+
+test("configuration SMTP de récupération vide ou incomplète", () => {
+  assert.equal(createPasswordResetMailer({}), null);
+  assert.throws(
+    () => createPasswordResetMailer({ SMTP_HOST: "smtp.example.test" }),
+    /Configuration SMTP incomplète ou invalide/,
+  );
+
+  const mailer = createPasswordResetMailer({
+    SMTP_HOST: "smtp.example.test",
+    SMTP_PORT: "587",
+    SMTP_SECURE: "false",
+    SMTP_FROM: "noreply@example.test",
+    PUBLIC_APP_URL: "https://music.example.test",
+  });
+  assert.equal(mailer.publicAppUrl.origin, "https://music.example.test");
+  assert.equal(typeof mailer.sendPasswordResetEmail, "function");
 });

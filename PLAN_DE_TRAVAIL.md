@@ -8,22 +8,23 @@ Ce fichier sert à garder une trace claire de l’avancement du projet, des vali
 ## État actuel
 
 ### Dernière vérification réussie
-- Date de dernière mise à jour : 2026-11-17.
-- Périmètre actuel : bibliothèque audio personnelle, playlists privées/publiques/collaboratives, profil avec photo, avatars dans la messagerie et le fil social, publications texte/photo/vidéo et messagerie privée.
+- Date de dernière mise à jour : 2026-11-28.
+- Périmètre actuel : bibliothèque audio personnelle, playlists privées/publiques/collaboratives avec une vue « Mes playlists », profil avec photo, avatars dans la messagerie et le fil social, publications texte/photo/vidéo et messagerie privée.
 - Le retrait des téléchargements communautaires ne supprime pas les fichiers ni les documents historiques déjà présents.
-- Validation automatisée après la correction des playlists : backend 39 tests réussis ; frontend 44 tests réussis.
+- Validation automatisée la plus récente : backend 45 tests réussis ; frontend 53 tests réussis.
 - Build Angular : `npm run build` réussi.
-- Vérification manuelle multi-comptes à finaliser avant la démonstration.
+- Diagnostic TypeScript 6.0.3 TS5011 corrigé : `rootDir: "./src"` explicite dans `frontend-starter/tsconfig.app.json` ; `npx tsc -p tsconfig.app.json --pretty false`, build Angular et vérification VS Code réussis.
+- Vérifications manuelles du 2026-11-28 : recherches, visibilité privée/public/collaborative, ajout/retrait collaboratif, upload avec progression, suppression et refus de suppression d’une piste référencée exécutés dans le navigateur.
 
 ### À venir
-- Vérifier dans le navigateur à deux comptes que les playlists publiques/collaboratives sont visibles, ainsi que l’ajout des pistes, le retrait par contributeur et la suppression par le créateur.
-- Vérifier le refus de suppression d’une piste encore référencée par une playlist.
+- Capturer dans DevTools Network une suppression (`DELETE`) et un upload (`POST`) pour le livrable final ; une progression intermédiaire a été observée avec l’automatisation du navigateur.
 - Vérifier dans le navigateur l’ajout, le remplacement et la suppression de la photo de profil.
 - Vérifier l’affichage des avatars dans les conversations et les publications avec deux comptes.
 - Vérifier l’upload et l’affichage d’images/vidéos dans le navigateur.
 - Tester la notification de messages non lus et le passage au statut lu avec deux comptes.
 - Vérifier les droits de lecture des posts privés et des conversations avec deux comptes.
 - Compléter les captures Network de la démonstration finale.
+- Configurer les paramètres SMTP locaux et valider la livraison réelle d’un lien de réinitialisation.
 
 ---
 
@@ -126,6 +127,51 @@ Le backend fourni reste inchangé pour les missions obligatoires. Consulter `SUJ
 - Cause identifiée pour le changement de visibilité : le formulaire d’édition n’était pas lié à un `FormGroup`, donc son `ngSubmit` ne transmettait pas la modification. Le formulaire est maintenant relié à un groupe réactif et un test vérifie l’envoi de la visibilité `public`.
 - Validation après correction : backend `npm test` — 39 tests réussis ; frontend `npm test` — 10 fichiers, 44 tests réussis ; `npm run build` — réussi.
 - Le test manuel avec les deux comptes reste à effectuer pour confirmer le scénario complet sur MongoDB et dans le navigateur.
+- Première proposition responsive pour l’écran étroit : empilement basé sur la largeur du conteneur ; proposition ensuite remplacée pour conserver une présentation plus proche de la bibliothèque audio.
+- Prompt : “Ici faut revoir l'affichage on n'arrive pas à bien lire essaie de jouer sur les dimensions pour voiir et que ça garde la reponsivité et aussi n'oublie pas de bien conserver dans notre fichier plan de travail”.
+- Prompt : “Je préfère l'affichage d'avant essaie de voir si tu ne peux pas la garder, je veux que l'affichage de ma playlist ressemble a ma bibliothèque audio”.
+- Présentation playlist rapprochée de la bibliothèque audio : mêmes proportions de colonnes, dimensions de cartes, espacements et style des lignes ; conservation du passage en une colonne au breakpoint mobile de la bibliothèque.
+- Validation après harmonisation visuelle : frontend `npm test` — 10 fichiers, 44 tests réussis ; `npm run build` — réussi. Vérification visuelle dans le navigateur à compléter.
+- Prompt : “Les deux boutons sont les problèmes reorganoise leur dsiposition pour que ça s'affiche bien sinon comme proposition tu peux metre l'un au dessus de l'autre”.
+- Première correction CSS validée techniquement (44 tests et build), mais l’affichage restait incorrect d’après le retour utilisateur.
+- Reprise structurelle du rendu HTML : regroupement explicite des boutons « Enregistrer les réglages » et « Supprimer la playlist » sous les champs, avec empilement permanent ; actions « Écouter » et « Retirer » aussi disposées en colonne, sans dépendance à une requête de conteneur.
+- Validation après reprise HTML : frontend `npm test` — 10 fichiers, 44 tests réussis ; `npm run build` — réussi.
+
+### Session du 2026-11-28 — recherche dans la bibliothèque et les playlists
+- Prompt : “Hello bro on va vers la derniere phase du projet : Aujourd'hui on va gérer la recherche et la communauté et continue toujours d'ameliorer notre fichier plan de travail. 1- On va ajouter l'option de recherche pour permettre à un user de chercher un son dans son repertoire 2-On va ajouter l'option de recherche aussi dans les playlist.”
+- Bibliothèque audio : recherche insensible à la casse sur le titre et le nom de fichier, appliquée côté API avant pagination afin de couvrir tout le répertoire personnel ; terme limité à 100 caractères et échappé comme texte littéral.
+- Playlists : recherche par nom/créateur dans les playlists accessibles et recherche par titre/nom du fichier parmi les pistes de la playlist sélectionnée.
+- Contrat API mis à jour pour documenter `search` dans `GET /tracks`.
+- Validation : backend `npm test` — 40 tests réussis ; frontend `npm test` — 10 fichiers, 47 tests réussis ; `npm run build` — réussi. Vérification visuelle et parcours navigateur à compléter.
+- Vérification navigateur : une piste présente seulement sur la page 2 est trouvée par recherche et les résultats affichent la pagination réduite ; recherche playlist « God » et recherche de piste « Oh quelle joie » confirmées sur les données existantes.
+- Vérification manuelle multi-comptes : un compte QA temporaire a trouvé la playlist publique et la playlist collaborative du propriétaire, ajouté une piste synthétique (`POST` 200) puis retiré sa contribution (`DELETE` 200).
+- Upload synthétique de 7 938 044 octets : progression intermédiaire observée à 53 %, puis `POST` 201 et confirmation 100 %. Suppression de cette piste par l’interface : `DELETE` 204 et liste actualisée.
+- Nettoyage vérifié : les deux pistes audio temporaires ont été supprimées, la contribution a été retirée et le compte QA a été supprimé par son adresse unique après vérification de l’absence de pistes/contributions restantes. Aucun morceau ou playlist préexistants n’a été supprimé.
+- Vérification de confidentialité : un second compte n’a pas vu la playlist privée temporaire du compte de démonstration ; il voyait toujours les playlists publiques et collaboratives. Le compte QA et la playlist privée temporaire ont ensuite été supprimés ; suppression de la playlist confirmée par `DELETE` 204.
+- Suppression protégée : la tentative de supprimer une piste encore référencée par une playlist a renvoyé `DELETE` 409 ; la piste est restée dans la bibliothèque et l’interface a indiqué qu’il fallait d’abord la retirer des playlists.
+- Une capture DevTools Network dédiée reste à produire pour la remise ; les requêtes et statuts ont été relevés par l’automatisation du navigateur.
+- Prompt : “Je viens de constater un souci et on doit le corriger : Lorsqu'une playlist a été defini collaborative par un user il faut que les autres quand il viennent sur la playlist ils aient la possibilité d'ajouter des sons eux aussi”
+- Diagnostic : l’API autorisait déjà l’ajout par un membre dans une playlist collaborative et l’interface affichait les contrôles. En revanche, si les détails de playlist arrivaient avant les pistes personnelles, aucun identifiant n’était sélectionné après le chargement des pistes et le bouton Ajouter restait désactivé.
+- Correction : choisir automatiquement une piste disponible lorsque la bibliothèque finit de charger, en conservant la sélection courante si elle reste disponible. Ajout d’un test de régression simulant le chargement tardif et l’envoi de l’ajout par un membre non créateur.
+- Validation après correction collaborative : frontend ciblé — 5 tests réussis ; suite frontend complète — 10 fichiers, 48 tests réussis ; `npm run build` — réussi. Backend inchangé depuis les 40 tests réussis ci-dessus.
+- Prompt : “Voici ce que je devrais faire au depart que je n'ai pas faire mais avec ton aide, aide-moi à rattraper : Avant de commencer l’implémentation, discutez avec votre assistant IA des fonctionnalités souhaitées, des interfaces proposées, des choix techniques et du découpage ; ajoutez des tests unitaires et rédigez un rapport `REPORT.md`.”
+- Rattrapage documentaire : création de `REPORT.md` avec une reconstitution explicitement rétrospective du cadrage, les options UI, l’architecture, le découpage des tâches, les fonctionnalités réalisées, les tests et les vérifications manuelles encore à faire. Aucun échange antérieur n’est présenté comme ayant eu lieu avant l’implémentation.
+- Première étape de cadrage accomplie ; les fonctionnalités et leurs tests existaient déjà dans les sessions précédentes. Résultats reportés : backend 40 tests, frontend 48 tests, build Angular réussi.
+- Prompt : “Le prof a demandé également de soigner notre fichier README aide moi aussi à le bien rédiger.”
+- README restructuré : présentation des fonctionnalités et de leurs règles d’accès, technologies, configuration de MongoDB et JWT, lancement des deux applications, tests, build, stockage, limites de fichiers et liens vers les documents du projet. Ajout d’un avertissement sur les identifiants de démonstration, à réserver au développement.
+- Prompt : “Alors créer des comptes par exemple 10 comptes.” Confirmation reçue : utiliser l’instance MongoDB Atlas configurée et créer aussi des morceaux synthétiques, playlists et publications.
+- Jeu de démonstration ajouté via l’API : 10 comptes, 10 fichiers WAV synthétiques, 10 playlists personnelles avec les trois visibilités, 1 playlist collaborative contenant les 10 pistes, 10 publications publiques, 2 privées, 4 commentaires et 4 réactions.
+- Vérification après création : connexion réussie pour les 10 comptes ; une piste et une playlist personnelle retrouvées par compte ; playlist privée invisible aux autres comptes ; playlist collaborative visible et contenant les 10 contributions. Mot de passe de démonstration communiqué séparément ; aucune donnée d’identification ajoutée aux fichiers versionnés.
+- Prompt : “Pour la partie messagerie ajoute aussi la possibilité pour un utilisateur de pouvoir rechercher le nom de la personne avec qui il souhaite converser.”
+- Messagerie : ajout d’un champ de recherche qui filtre les membres chargés par prénom/nom, sans distinction de casse ni d’accent ; l’état de la conversation sélectionnée reste indépendant du filtre. Vérification navigateur : résultat unique, message sans résultat et réinitialisation de la recherche confirmés.
+- Validation : frontend `npm test` — 11 fichiers, 49 tests réussis ; `npm run build` — réussi ; diagnostics IDE sans erreur.
+- Prompt : “Si un user oublie son mot de passe on doit lui donner la possibilité de le reinitialiser et de le changer afin d'avoir de nouveau accès à son compte.”
+- Choix confirmé : récupération par courriel via SMTP, configuré uniquement dans `backend/.env`. L’interface propose la demande de lien et le choix d’un nouveau mot de passe ; l’API émet un jeton à usage unique, stocke uniquement son hash et l’expire après 30 minutes.
+- Vérification navigateur : les pages de demande de courriel et de lien incomplet s’affichent correctement ; aucune demande réelle n’a été envoyée.
+- Validation : backend `npm test` — 45 tests réussis ; frontend `npm test` — 13 fichiers, 52 tests réussis ; `npm run build` — réussi. Les tests utilisent un transport SMTP simulé ; la livraison réelle reste à vérifier après configuration des paramètres SMTP.
+- Prompt : “Dans la pages bibliothèque ajoute aussi en plus de playlist longlet mes playlist qui vont lister les playlist de l'utilisateur connécté là il aura accès facilement à ce qui'il a crée”
+- Bibliothèque : ajout de l’entrée « Mes playlists », qui réutilise l’écran existant mais ne liste que les playlists dont le propriétaire est le membre connecté. La vue « Playlists » générale et ses résultats partagés restent inchangés ; recherche, création et gestion sont disponibles dans les deux vues.
+- Test de régression ajouté pour vérifier que la vue personnelle exclut les playlists créées par d’autres membres. Validation : frontend `npm test` — 13 fichiers, 53 tests réussis ; `npm run build` — réussi ; `git diff --check` sans erreur.
 
 ### Session du 2026-10-29 — pivot vers un réseau social musical
 - Décision produit : abandonner la copie de sons depuis les publications ; conserver la bibliothèque audio personnelle.

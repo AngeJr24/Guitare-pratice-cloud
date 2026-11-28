@@ -50,6 +50,25 @@
   align-self: start;
 }
 
+.member-search {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.65rem 0 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.member-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--app-text);
+  font: inherit;
+}
+
 .member-button {
   display: flex;
   width: 100%;

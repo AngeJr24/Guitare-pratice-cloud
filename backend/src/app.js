@@ -14,6 +14,7 @@ import { Post } from "./models/Post.js";
 import { Comment } from "./models/Comment.js";
 import { Message } from "./models/Message.js";
 import { Playlist } from "./models/Playlist.js";
+import { createPasswordResetMailer } from "./services/password-reset-mailer.js";
 
 // Les fichiers audio restent sur le disque du serveur dans ce TP.
 // MongoDB ne conserve que leurs métadonnées : titre, nom, taille, etc.
@@ -325,7 +326,10 @@ async function removeProfilePhotoFile(filename) {
  * Cette séparation permet au serveur réel et aux tests de créer la même
  * application. Le port est ouvert uniquement dans server.js.
  */
-export function createApp() {
+export function createApp(options = {}) {
+  const passwordResetMailer = Object.hasOwn(options, "passwordResetMailer")
+    ? options.passwordResetMailer
+    : createPasswordResetMailer();
   const app = express();
 
   // Journaliser la fin de chaque requête permet de suivre méthode, URL,
@@ -416,6 +420,113 @@ export function createApp() {
       res.json({ token: token(user), user: user.toPublic() });
     } catch (error) {
       console.error("[auth] Erreur pendant la connexion", error);
+      next(error);
+    }
+  });
+
+  app.post("/api/auth/password-reset/request", async (req, res, next) => {
+    try {
+      const email =
+        typeof req.body?.email === "string"
+          ? req.body.email.trim().toLowerCase()
+          : "";
+      if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: "Adresse courriel invalide." });
+      }
+      if (!passwordResetMailer) {
+        return res.status(503).json({
+          message: "Le service de courriel est temporairement indisponible.",
+        });
+      }
+
+      const genericMessage =
+        "Si un compte est associé à cette adresse, un lien de réinitialisation va être envoyé.";
+      const user = await User.findOne({ email });
+      if (!user) {
+        return res.status(202).json({ message: genericMessage });
+      }
+
+      const resetToken = crypto.randomBytes(32).toString("hex");
+      user.passwordResetTokenHash = crypto
+        .createHash("sha256")
+        .update(resetToken)
+        .digest("hex");
+      user.passwordResetExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+
+      const publicAppUrl =
+        passwordResetMailer.publicAppUrl ??
+        new URL(process.env.PUBLIC_APP_URL || "http://localhost:4200");
+      const resetUrl = new URL("/reset-password", publicAppUrl);
+      resetUrl.searchParams.set("token", resetToken);
+
+      try {
+        await passwordResetMailer.sendPasswordResetEmail({
+          email: user.email,
+          name: user.name,
+          resetUrl: resetUrl.toString(),
+        });
+      } catch (error) {
+        console.error("[auth] Envoi du courriel de réinitialisation impossible", error);
+        return res.status(503).json({
+          message: "Impossible d’envoyer le courriel pour le moment. Réessayez plus tard.",
+        });
+      }
+
+      return res.status(202).json({ message: genericMessage });
+    } catch (error) {
+      console.error("[auth] Demande de réinitialisation impossible", error);
+      next(error);
+    }
+  });
+
+  app.post("/api/auth/password-reset/confirm", async (req, res, next) => {
+    try {
+      const resetToken =
+        typeof req.body?.token === "string" ? req.body.token : "";
+      const password =
+        typeof req.body?.password === "string" ? req.body.password : "";
+      if (!/^[a-f0-9]{64}$/i.test(resetToken)) {
+        return res.status(400).json({
+          message: "Lien de réinitialisation invalide ou expiré.",
+        });
+      }
+      if (password.length < 8 || password.length > 128) {
+        return res.status(400).json({
+          message: "Le mot de passe doit contenir entre 8 et 128 caractères.",
+        });
+      }
+
+      const tokenHash = crypto
+        .createHash("sha256")
+        .update(resetToken)
+        .digest("hex");
+      const user = await User.findOneAndUpdate(
+        {
+          passwordResetTokenHash: tokenHash,
+          passwordResetExpiresAt: { $gt: new Date() },
+        },
+        {
+          $unset: {
+            passwordResetTokenHash: 1,
+            passwordResetExpiresAt: 1,
+          },
+        },
+        { new: true },
+      );
+      if (!user) {
+        return res.status(400).json({
+          message: "Lien de réinitialisation invalide ou expiré.",
+        });
+      }
+
+      user.password = password;
+      await user.save();
+      return res.json({
+        message: "Mot de passe modifié. Vous pouvez maintenant vous connecter.",
+      });
+    } catch (error) {
+      console.error("[auth] Confirmation de réinitialisation impossible", error);
       next(error);
     }
   });
@@ -1380,12 +1491,39 @@ export function createApp() {
     try {
       const page = Math.max(1, Number(req.query.page) || 1);
       const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 5));
+      const rawSearch = req.query.search;
+      if (rawSearch !== undefined && typeof rawSearch !== "string") {
+        return res.status(400).json({
+          message: "Le terme de recherche est invalide.",
+        });
+      }
+
+      const search = rawSearch?.trim() ?? "";
+      if (search.length > 100) {
+        return res.status(400).json({
+          message: "Le terme de recherche ne peut pas dépasser 100 caractères.",
+        });
+      }
+
+      const clauses = [
+        { $or: [{ category: "uploaded" }, { category: { $exists: false } }] },
+      ];
+      if (search) {
+        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const expression = new RegExp(escapedSearch, "i");
+        clauses.push({
+          $or: [{ title: expression }, { originalName: expression }],
+        });
+      }
+
       const filter = {
         ownerId: req.auth.sub,
-        $or: [{ category: "uploaded" }, { category: { $exists: false } }],
+        $and: clauses,
       };
 
-      console.log(`[tracks] Lecture page=${page}, limit=${limit}, user=${req.auth.sub}`);
+      console.log(
+        `[tracks] Lecture page=${page}, limit=${limit}, search=${Boolean(search)}, user=${req.auth.sub}`,
+      );
 
       const [items, total] = await Promise.all([
         Track.find(filter)

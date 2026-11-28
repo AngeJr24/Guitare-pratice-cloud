@@ -1,7 +1,8 @@
 # Contrat HTTP
 
-Toutes les routes sont préfixées par `/api`. Sauf inscription, connexion et
-vérification de santé, elles exigent `Authorization: Bearer <JWT>`.
+Toutes les routes sont préfixées par `/api`. Sauf inscription, connexion,
+récupération du mot de passe et vérification de santé, elles exigent
+`Authorization: Bearer <JWT>`.
 
 MongoDB conserve les comptes, les métadonnées des pistes, publications,
 messages et playlists. Les octets des pistes audio restent dans `backend/data/uploads/` ;
@@ -12,6 +13,8 @@ les photos et vidéos du fil restent dans `backend/data/media/`.
 | GET | `/health` | Non | — | `200 { "status": "ok" }` |
 | POST | `/auth/register` | Non | JSON `{name,email,password}` | `201 {token,user}` |
 | POST | `/auth/login` | Non | JSON `{email,password}` | `200 {token,user}` |
+| POST | `/auth/password-reset/request` | Non | JSON `{email}` | `202 {message}` générique ; lien envoyé si le compte existe |
+| POST | `/auth/password-reset/confirm` | Non | JSON `{token,password}` | `200 {message}` ; `400` si lien invalide/expiré ou mot de passe invalide |
 | GET | `/users/me` | Oui | — | `200 User` |
 | PUT | `/users/me` | Oui | JSON `{name}` | `200 User` |
 | GET | `/users/me/photo` | Oui, propriétaire | — | Flux image |
@@ -19,7 +22,7 @@ les photos et vidéos du fil restent dans `backend/data/media/`.
 | DELETE | `/users/me/photo` | Oui, propriétaire | — | `204` |
 | GET | `/members/:memberId/photo` | Oui, membre connecté | — | Flux image |
 | GET | `/users` | Oui | — | `200 SocialMember[]` avec métadonnées de photo (100 membres maximum, sauf soi-même) |
-| GET | `/tracks?page=1&limit=5` | Oui | — | `200 Page<Track>` |
+| GET | `/tracks?page=1&limit=5&search=riff` | Oui | `search` facultatif, recherche littérale dans le titre ou le nom du fichier (100 caractères max.) | `200 Page<Track>` filtrée avant pagination |
 | POST | `/tracks` | Oui | multipart `audio`, `title` | `201 Track` |
 | GET | `/tracks/:id/audio` | Oui, propriétaire | — | Flux audio |
 | DELETE | `/tracks/:id` | Oui, propriétaire | — | `204`, ou `409` si une publication ou playlist référence la piste |
@@ -50,6 +53,27 @@ acceptées dans la bibliothèque personnelle sont MP3, WAV, OGG et M4A, jusqu’
 25 Mo. Les anciennes catégories de pistes téléchargées depuis une publication
 ne sont plus proposées ni renvoyées ; les fichiers et documents historiques ne
 sont pas supprimés automatiquement.
+
+## Récupération du mot de passe
+
+`POST /auth/password-reset/request` accepte `{email}` sans authentification.
+Lorsque l’adresse correspond à un compte, l’API envoie un lien de réinitialisation
+valable 30 minutes. La réponse `202` est identique pour une adresse connue ou
+inconnue afin de ne pas révéler l’existence d’un compte. Le jeton contient 32
+octets aléatoires ; seul son hash SHA-256 et sa date d’expiration sont conservés
+en base.
+
+`POST /auth/password-reset/confirm` accepte `{token,password}` sans
+authentification. Le mot de passe doit comporter de 8 à 128 caractères. Le jeton
+est consommé atomiquement avant la mise à jour et ne peut pas être réutilisé.
+Sans SMTP configuré ou en cas d’échec d’envoi, la demande renvoie `503`.
+Configuration attendue dans `backend/.env` : `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` et `PUBLIC_APP_URL`.
+
+Le paramètre `search` de `GET /tracks` est facultatif, insensible à la casse et
+recherche littéralement dans le titre ou le nom du fichier avant la pagination.
+Il est limité à 100 caractères ; une valeur invalide ou trop longue retourne
+`400`.
 
 La photo de profil est conservée dans `backend/data/profile-photos/`, tandis
 que MongoDB ne conserve que son nom de stockage généré par le serveur, son type
@@ -145,8 +169,10 @@ comme lus.
 ## Erreurs et confirmations
 
 - `400` : données invalides, format de média refusé, fichier trop volumineux,
-  trop de médias ou identifiant de destinataire invalide.
+  trop de médias, identifiant de destinataire invalide, ou jeton/mot de passe
+  de réinitialisation invalide.
 - `401` : JWT absent, invalide ou expiré.
+- `503` : transport SMTP absent ou envoi du courriel impossible.
 - `404` : piste, playlist, média, publication ou membre absent/non accessible.
 - `409` : email déjà utilisé, piste déjà présente dans une playlist ou piste
   encore référencée par une publication ou une playlist.

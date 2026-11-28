@@ -1,8 +1,14 @@
 <section class="page">
   <div class="hero">
     <p class="eyebrow">ÉCOUTER ENSEMBLE</p>
-    <h1>Playlists</h1>
-    <p>Créez des listes privées, publiques ou collaboratives avec les pistes importées dans les bibliothèques personnelles.</p>
+    <h1>{{ ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists' }}</h1>
+    <p>
+      @if (ownedPlaylistsOnly) {
+        Retrouvez et gérez les playlists que vous avez créées.
+      } @else {
+        Créez des listes privées, publiques ou collaboratives et découvrez celles partagées par les membres.
+      }
+    </p>
   </div>
 
   <div class="layout">
@@ -28,7 +34,7 @@
       </form>
 
       <div class="section-heading">
-        <h2>Playlists accessibles</h2>
+        <h2>{{ ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists accessibles' }}</h2>
         <button type="button" class="secondary" (click)="loadPlaylists()" [disabled]="loadingPlaylists()">Actualiser</button>
       </div>
       @if (loadingPlaylists()) {
@@ -37,8 +43,18 @@
       @if (listError()) {
         <p class="message error">{{ listError() }}</p>
       }
+      <label class="field search-field">
+        {{ ownedPlaylistsOnly ? 'Rechercher parmi mes playlists' : 'Rechercher une playlist' }}
+        <input
+          type="search"
+          [value]="playlistSearch()"
+          (input)="playlistSearch.set($any($event.target).value)"
+          placeholder="Nom ou créateur"
+          aria-label="Rechercher une playlist par nom ou créateur"
+        />
+      </label>
       <ul class="playlist-list">
-        @for (playlist of playlists(); track playlist.id) {
+        @for (playlist of filteredPlaylists(); track playlist.id) {
           <li>
             <button type="button" class="playlist-choice" [class.active]="selectedPlaylist()?.id === playlist.id" (click)="openPlaylist(playlist)">
               <span>{{ playlist.name }}</span>
@@ -46,8 +62,12 @@
             </button>
           </li>
         } @empty {
-          @if (!loadingPlaylists() && !listError()) {
-            <li class="empty-state">Aucune playlist visible pour le moment.</li>
+          @if (playlistSearch().trim()) {
+            <li class="empty-state">Aucune playlist ne correspond à cette recherche.</li>
+          } @else if (!loadingPlaylists() && !listError()) {
+            <li class="empty-state">
+              {{ ownedPlaylistsOnly ? 'Vous n’avez pas encore créé de playlist.' : 'Aucune playlist visible pour le moment.' }}
+            </li>
           }
         }
       </ul>
@@ -67,11 +87,6 @@
             <h2>{{ playlist.name }}</h2>
             <p class="muted">Créée par {{ playlist.owner.name }} · {{ playlist.trackCount }} piste(s)</p>
           </div>
-          @if (isOwner(playlist)) {
-            <button type="button" class="danger" (click)="deletePlaylist()" [disabled]="deletingPlaylist()">
-              {{ deletingPlaylist() ? 'Suppression…' : 'Supprimer la playlist' }}
-            </button>
-          }
         </div>
 
         @if (isOwner(playlist)) {
@@ -88,7 +103,12 @@
                 <option value="collaborative">Collaborative</option>
               </select>
             </label>
-            <button type="submit" [disabled]="saving() || editName.invalid">Enregistrer les réglages</button>
+            <div class="playlist-actions">
+              <button type="submit" [disabled]="saving() || editName.invalid">Enregistrer les réglages</button>
+              <button type="button" class="danger" (click)="deletePlaylist()" [disabled]="deletingPlaylist()">
+                {{ deletingPlaylist() ? 'Suppression…' : 'Supprimer la playlist' }}
+              </button>
+            </div>
           </form>
         }
 
@@ -116,8 +136,18 @@
           </section>
         }
 
+        <label class="field search-field">
+          Rechercher une piste dans cette playlist
+          <input
+            type="search"
+            [value]="trackSearch()"
+            (input)="trackSearch.set($any($event.target).value)"
+            placeholder="Titre ou nom du fichier"
+            aria-label="Rechercher une piste dans la playlist"
+          />
+        </label>
         <div class="track-list">
-          @for (entry of playlist.tracks ?? []; track entry.track.id) {
+          @for (entry of filteredPlaylistTracks(); track entry.track.id) {
             <article class="track-row">
               <div>
                 <h3>{{ entry.track.title }}</h3>
@@ -133,7 +163,13 @@
               </div>
             </article>
           } @empty {
-            <p class="empty-state">Cette playlist ne contient pas encore de piste.</p>
+            <p class="empty-state">
+              @if (trackSearch().trim()) {
+                Aucune piste ne correspond à cette recherche.
+              } @else {
+                Cette playlist ne contient pas encore de piste.
+              }
+            </p>
           }
         </div>
         @if (audioUrl()) {

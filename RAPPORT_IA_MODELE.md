@@ -47,6 +47,15 @@ parcours manuel à deux comptes reste nécessaire.
 Les sections antérieures qui décrivent les téléchargements communautaires
 documentent l’historique des essais et ne décrivent plus la version actuelle.
 
+### Mise à jour — 2026-11-28 — diagnostic TypeScript
+
+Un diagnostic TypeScript 6.0.3 (TS5011) indiquait que le répertoire source
+commun de `tsconfig.app.json` devait être explicité. J’ai ajouté
+`"rootDir": "./src"` dans `frontend-starter/tsconfig.app.json`. La compilation
+TypeScript (`npx tsc -p tsconfig.app.json --pretty false`) et le build Angular
+(`npm run build`) réussissent après ce changement ; VS Code ne signale plus
+d’erreur sur ce fichier.
+
 ---
 
 ## TP1 — Architecture, authentification et profil utilisateur

@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { Playlist, PlaylistTrack, PlaylistVisibility } from '../../shared/models/playlist.model';
 import { Track } from '../../shared/models/track.model';
@@ -17,8 +18,11 @@ import { TrackService } from '../../shared/services/track.service';
 export class PlaylistsPageComponent implements OnDestroy {
   private readonly playlistsApi = inject(PlaylistService);
   private readonly tracksApi = inject(TrackService);
+  private readonly route = inject(ActivatedRoute);
   private audioRequest?: Subscription;
   readonly auth = inject(AuthService);
+  readonly ownedPlaylistsOnly =
+    this.route.snapshot.data['ownedPlaylistsOnly'] === true;
 
   readonly playlists = signal<Playlist[]>([]);
   readonly personalTracks = signal<Track[]>([]);
@@ -38,6 +42,8 @@ export class PlaylistsPageComponent implements OnDestroy {
   readonly currentAudioTrackId = signal<string | null>(null);
   readonly currentAudioTrackTitle = signal<string | null>(null);
   readonly selectedTrackId = new FormControl('', { nonNullable: true });
+  readonly playlistSearch = signal('');
+  readonly trackSearch = signal('');
 
   readonly createForm = new FormGroup({
     name: new FormControl('', {
@@ -60,6 +66,25 @@ export class PlaylistsPageComponent implements OnDestroy {
       (this.selectedPlaylist()?.tracks ?? []).map((entry) => entry.track.id),
     );
     return this.personalTracks().filter((track) => !playlistTrackIds.has(track.id));
+  });
+  readonly filteredPlaylists = computed(() => {
+    const query = this.playlistSearch().trim().toLocaleLowerCase();
+    const playlists = this.ownedPlaylistsOnly
+      ? this.playlists().filter((playlist) => this.isOwner(playlist))
+      : this.playlists();
+    return playlists.filter((playlist) =>
+      `${playlist.name} ${playlist.owner.name} ${playlist.visibility}`
+        .toLocaleLowerCase()
+        .includes(query),
+    );
+  });
+  readonly filteredPlaylistTracks = computed(() => {
+    const query = this.trackSearch().trim().toLocaleLowerCase();
+    return (this.selectedPlaylist()?.tracks ?? []).filter((entry) =>
+      `${entry.track.title} ${entry.track.originalName}`
+        .toLocaleLowerCase()
+        .includes(query),
+    );
   });
 
   constructor() {
@@ -107,6 +132,7 @@ export class PlaylistsPageComponent implements OnDestroy {
         );
         if (!remainingPages.length) {
           this.personalTracks.set(firstPage.items);
+          this.updateTrackSelection();
           this.loadingTracks.set(false);
           return;
         }
@@ -117,6 +143,7 @@ export class PlaylistsPageComponent implements OnDestroy {
               ...firstPage.items,
               ...pages.flatMap((page) => page.items),
             ]);
+            this.updateTrackSelection();
             this.loadingTracks.set(false);
           },
           error: (error) => {
@@ -136,12 +163,13 @@ export class PlaylistsPageComponent implements OnDestroy {
 
   openPlaylist(playlist: Playlist): void {
     this.actionError.set(null);
+    this.trackSearch.set('');
     this.playlistsApi.get(playlist.id).subscribe({
       next: (details) => {
         this.selectedPlaylist.set(details);
         this.editName.setValue(details.name);
         this.editVisibility.setValue(details.visibility);
-        this.selectedTrackId.setValue(this.availableTracks()[0]?.id ?? '');
+        this.updateTrackSelection(true);
         this.releaseAudio();
       },
       error: (error) => {
@@ -238,7 +266,6 @@ export class PlaylistsPageComponent implements OnDestroy {
     this.playlistsApi.addTrack(playlist.id, trackId).subscribe({
       next: (updated) => {
         this.replacePlaylist(updated);
-        this.selectedTrackId.setValue(this.availableTracks()[0]?.id ?? '');
         this.actionSuccess.set('Piste ajoutée à la playlist.');
         this.addingTrack.set(false);
       },
@@ -314,7 +341,17 @@ export class PlaylistsPageComponent implements OnDestroy {
         ? { ...item, trackCount: playlist.trackCount, name: playlist.name, visibility: playlist.visibility }
         : item),
     );
-    this.selectedTrackId.setValue(this.availableTracks()[0]?.id ?? '');
+    this.updateTrackSelection();
+  }
+
+  private updateTrackSelection(reset = false): void {
+    const availableTracks = this.availableTracks();
+    const selectedTrackIsAvailable = availableTracks.some(
+      (track) => track.id === this.selectedTrackId.value,
+    );
+    if (reset || !selectedTrackIsAvailable) {
+      this.selectedTrackId.setValue(availableTracks[0]?.id ?? '');
+    }
   }
 
   private releaseAudio(): void {
