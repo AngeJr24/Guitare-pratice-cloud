@@ -1,13 +1,27 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Subscription, catchError, switchMap, timer } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
 import { MessagingService } from '../../shared/services/messaging.service';
 import { DirectMessage, SocialMember } from '../../shared/models/messaging.model';
+import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
+
+const MAX_MESSAGE_LENGTH = 2000;
 
 function normalizeMemberName(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export function insertEmojiAtSelection(
+  content: string,
+  emoji: string,
+  selectionStart: number,
+  selectionEnd: number,
+): string | null {
+  const updatedContent =
+    content.slice(0, selectionStart) + emoji + content.slice(selectionEnd);
+  return updatedContent.length <= MAX_MESSAGE_LENGTH ? updatedContent : null;
 }
 
 export function filterMembersByName(
@@ -21,7 +35,7 @@ export function filterMembersByName(
 }
 
 @Component({
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [LocalizedDatePipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './messages-page.html',
   styleUrl: './messages-page.css',
 })
@@ -40,19 +54,42 @@ export class MessagesPageComponent implements OnDestroy {
   readonly loadingMembers = signal(false);
   readonly loadingConversation = signal(false);
   readonly sending = signal(false);
+  readonly emojiPickerOpen = signal(false);
+  readonly emojiOptions = [
+    '😀', '😂', '😍', '🥰', '😎',
+    '😢', '😡', '👍', '🙏', '👏',
+    '❤️', '🔥', '🎸', '👀', '🤔',
+  ];
   readonly pageError = signal('');
   readonly sendError = signal('');
   readonly content = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.maxLength(2000)],
+    validators: [Validators.required, Validators.maxLength(MAX_MESSAGE_LENGTH)],
   });
   readonly form = new FormGroup({ content: this.content });
   readonly currentUserId = () => this.auth.currentUser()?.id ?? '';
-  private readonly avatarRequests = new Subscription();
+  private readonly subscriptions = new Subscription();
   private readonly avatarLoading = new Set<string>();
 
   constructor() {
     this.loadMembers();
+    this.subscriptions.add(
+      timer(15000, 15000)
+        .pipe(
+          switchMap(() =>
+            this.service.members().pipe(
+              catchError((error: unknown) => {
+                console.error('[MessagesPage] Actualisation des membres impossible', error);
+                return EMPTY;
+              }),
+            ),
+          ),
+        )
+        .subscribe((members) => {
+          this.members.set(members);
+          members.forEach((member) => this.loadMemberPhoto(member));
+        }),
+    );
     effect(() => {
       const user = this.auth.currentUser();
       if (user?.profilePhoto) {
@@ -107,8 +144,12 @@ export class MessagesPageComponent implements OnDestroy {
     this.messages.set([]);
     this.loadingConversation.set(true);
     this.sendError.set('');
+    this.emojiPickerOpen.set(false);
     this.service.conversation(member.id).subscribe({
       next: (conversation) => {
+        if (this.selectedMember()?.id !== member.id) {
+          return;
+        }
         this.selectedMember.set(conversation.member);
         this.loadMemberPhoto(conversation.member);
         this.messages.set(conversation.items);
@@ -116,6 +157,9 @@ export class MessagesPageComponent implements OnDestroy {
         this.refreshUnreadCounts();
       },
       error: (error) => {
+        if (this.selectedMember()?.id !== member.id) {
+          return;
+        }
         console.error('[MessagesPage] Chargement de la conversation impossible', error);
         this.pageError.set(error.error?.message ?? 'Impossible de charger cette conversation.');
         this.loadingConversation.set(false);
@@ -137,7 +181,7 @@ export class MessagesPageComponent implements OnDestroy {
     }
 
     this.avatarLoading.add(userId);
-    this.avatarRequests.add(
+    this.subscriptions.add(
       this.auth.profilePhoto().subscribe({
         next: (photo) => this.setAvatarUrl(userId, photo),
         error: (error: unknown) => {
@@ -154,7 +198,7 @@ export class MessagesPageComponent implements OnDestroy {
     }
 
     this.avatarLoading.add(member.id);
-    this.avatarRequests.add(
+    this.subscriptions.add(
       this.auth.memberPhoto(member.id).subscribe({
         next: (photo) => this.setAvatarUrl(member.id, photo),
         error: (error: unknown) => {
@@ -176,7 +220,7 @@ export class MessagesPageComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.avatarRequests.unsubscribe();
+    this.subscriptions.unsubscribe();
     Object.values(this.avatarUrls()).forEach((photoUrl) => URL.revokeObjectURL(photoUrl));
     this.avatarUrls.set({});
   }
@@ -184,7 +228,7 @@ export class MessagesPageComponent implements OnDestroy {
   send(): void {
     const member = this.selectedMember();
     const content = this.content.value.trim();
-    if (!member || !content || content.length > 2000 || this.sending()) {
+    if (!member || !content || content.length > MAX_MESSAGE_LENGTH || this.sending()) {
       this.content.setValue(content);
       this.content.markAsTouched();
       return;
@@ -195,6 +239,7 @@ export class MessagesPageComponent implements OnDestroy {
     this.service.send(member.id, content).subscribe({
       next: (message) => {
         this.messages.update((messages) => [...messages, message]);
+        this.promoteMember(member.id);
         this.content.reset('');
         this.sending.set(false);
       },
@@ -203,6 +248,47 @@ export class MessagesPageComponent implements OnDestroy {
         this.sendError.set(error.error?.message ?? 'Impossible d’envoyer le message.');
         this.sending.set(false);
       },
+    });
+  }
+
+  toggleEmojiPicker(): void {
+    this.emojiPickerOpen.update((open) => !open);
+  }
+
+  insertEmoji(emoji: string, textarea: HTMLTextAreaElement): void {
+    const selectionStart = textarea.selectionStart;
+    const updatedContent = insertEmojiAtSelection(
+      this.content.value,
+      emoji,
+      selectionStart,
+      textarea.selectionEnd,
+    );
+    if (updatedContent === null) {
+      this.sendError.set('Le message ne peut pas dépasser 2000 caractères.');
+      return;
+    }
+
+    this.content.setValue(updatedContent);
+    this.content.markAsDirty();
+    this.sendError.set('');
+    textarea.focus();
+    textarea.setSelectionRange(selectionStart + emoji.length, selectionStart + emoji.length);
+  }
+
+  closeConversation(): void {
+    this.selectedMember.set(null);
+    this.messages.set([]);
+    this.loadingConversation.set(false);
+    this.sendError.set('');
+    this.emojiPickerOpen.set(false);
+  }
+
+  private promoteMember(memberId: string): void {
+    this.members.update((members) => {
+      const member = members.find((item) => item.id === memberId);
+      return member
+        ? [member, ...members.filter((item) => item.id !== memberId)]
+        : members;
     });
   }
 }

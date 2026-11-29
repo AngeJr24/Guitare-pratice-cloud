@@ -715,11 +715,62 @@ export function createApp(options = {}) {
 
   app.get("/api/users", auth, async (req, res, next) => {
     try {
-      const users = await User.find({ _id: { $ne: req.auth.sub } })
-        .select("name profilePhoto.mimeType profilePhoto.size")
-        .sort({ name: 1 })
-        .limit(100)
-        .lean();
+      const currentUserId = new mongoose.Types.ObjectId(req.auth.sub);
+      const latestConversations = await Message.aggregate([
+        {
+          $match: {
+            $or: [
+              { senderId: currentUserId },
+              { recipientId: currentUserId },
+            ],
+          },
+        },
+        {
+          $project: {
+            memberId: {
+              $cond: [
+                { $eq: ["$senderId", currentUserId] },
+                "$recipientId",
+                "$senderId",
+              ],
+            },
+            createdAt: 1,
+          },
+        },
+        { $sort: { createdAt: -1, _id: -1 } },
+        {
+          $group: {
+            _id: "$memberId",
+            lastMessageAt: { $first: "$createdAt" },
+          },
+        },
+        { $match: { _id: { $ne: currentUserId } } },
+        { $sort: { lastMessageAt: -1, _id: 1 } },
+        { $limit: 100 },
+      ]);
+      const activeIds = latestConversations.map(({ _id }) => _id);
+      const activeUsers = activeIds.length
+        ? await User.find({ _id: { $in: activeIds } })
+            .select("name profilePhoto.mimeType profilePhoto.size")
+            .lean()
+        : [];
+      const usersById = new Map(
+        activeUsers.map((member) => [String(member._id), member]),
+      );
+      const orderedActiveUsers = activeIds
+        .map((id) => usersById.get(String(id)))
+        .filter(Boolean);
+      const remainingCount = Math.max(0, 100 - orderedActiveUsers.length);
+      const alphabeticalUsers = remainingCount
+        ? await User.find({
+            _id: { $nin: [currentUserId, ...activeIds] },
+          })
+            .select("name profilePhoto.mimeType profilePhoto.size")
+            .sort({ name: 1 })
+            .limit(remainingCount)
+            .lean()
+        : [];
+      const users = [...orderedActiveUsers, ...alphabeticalUsers];
       res.json(users.map(publicMember));
     } catch (error) {
       console.error("[users] Erreur de lecture des membres", error);

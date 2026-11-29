@@ -21,7 +21,7 @@ les photos et vidéos du fil restent dans `backend/data/media/`.
 | POST | `/users/me/photo` | Oui, propriétaire | multipart `photo` (JPEG, PNG ou WebP, max. 5 Mo) | `200 User` |
 | DELETE | `/users/me/photo` | Oui, propriétaire | — | `204` |
 | GET | `/members/:memberId/photo` | Oui, membre connecté | — | Flux image |
-| GET | `/users` | Oui | — | `200 SocialMember[]` avec métadonnées de photo (100 membres maximum, sauf soi-même) |
+| GET | `/users` | Oui | — | `200 SocialMember[]` avec métadonnées de photo, membres récemment contactés en premier puis autres membres par ordre alphabétique (100 maximum, sauf soi-même) |
 | GET | `/tracks?page=1&limit=5&search=riff` | Oui | `search` facultatif, recherche littérale dans le titre ou le nom du fichier (100 caractères max.) | `200 Page<Track>` filtrée avant pagination |
 | POST | `/tracks` | Oui | multipart `audio`, `title` | `201 Track` |
 | GET | `/tracks/:id/audio` | Oui, propriétaire | — | Flux audio |
@@ -152,18 +152,20 @@ ne supprime pas une piste audio personnelle qu’elle référence.
 
 ## Messagerie privée
 
-`GET /users` renvoie les noms et identifiants des 100 premiers autres membres
-par ordre alphabétique, sans exposer leurs emails. `GET /messages/:userId`
+`GET /users` renvoie les noms et identifiants de 100 autres membres maximum,
+sans exposer leurs emails. Les membres avec lesquels une conversation a eu
+lieu sont classés par date du dernier message, du plus récent au plus ancien ;
+les autres suivent par ordre alphabétique. `GET /messages/:userId`
 renvoie au plus les 100 derniers messages échangés entre le membre connecté et
 le destinataire, dans l’ordre chronologique, et marque comme lus les messages
 entrants de cette conversation. `GET /messages/unread-counts` retourne la somme
 des messages entrants non lus et les nombres groupés par `senderId`.
 `POST /messages/:userId` accepte un texte nettoyé de 1 à 2000 caractères ;
 l’expéditeur est toujours déduit du JWT. Un membre ne peut pas s’envoyer un
-message à lui-même. Le frontend actualise les compteurs toutes les 15 secondes
-et actualise une conversation ouverte au même intervalle. Les messages anciens
-sans `readAt` sont comptés comme non lus afin qu’ils ne disparaissent pas lors
-de l’activation de cette fonctionnalité ; ouvrir leur conversation les marque
+message à lui-même. Le frontend actualise la liste des membres, les compteurs
+et la conversation ouverte toutes les 15 secondes. Les messages anciens sans
+`readAt` sont comptés comme non lus afin qu’ils ne disparaissent pas lors de
+l’activation de cette fonctionnalité ; ouvrir leur conversation les marque
 comme lus.
 
 ## Erreurs et confirmations
@@ -173,7 +175,7 @@ comme lus.
   de réinitialisation invalide.
 - `401` : JWT absent, invalide ou expiré.
 - `503` : transport SMTP absent ou envoi du courriel impossible.
-- `404` : piste, playlist, média, publication ou membre absent/non accessible.
+- `404` : piste, playlist, média, publication, message ou membre absent/non accessible.
 - `409` : email déjà utilisé, piste déjà présente dans une playlist ou piste
   encore référencée par une publication ou une playlist.
 

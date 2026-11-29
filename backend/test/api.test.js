@@ -1208,6 +1208,8 @@ test("les membres exposent les métadonnées publiques de leur photo", async () 
     process.env.JWT_SECRET || "tp1-development-secret",
   );
   const originalFind = User.find;
+  const originalAggregate = Message.aggregate;
+  Message.aggregate = async () => [];
   User.find = () => ({
     select() {
       return this;
@@ -1246,6 +1248,7 @@ test("les membres exposent les métadonnées publiques de leur photo", async () 
     ]);
   } finally {
     User.find = originalFind;
+    Message.aggregate = originalAggregate;
   }
 });
 
@@ -1479,6 +1482,62 @@ test("les compteurs de messages non lus sont calculés par expéditeur", async (
     assert.equal(pipeline[0].$match.readAt, null);
   } finally {
     Message.aggregate = originalAggregate;
+  }
+});
+
+test("les membres avec une conversation récente apparaissent en premier", async () => {
+  const currentUserId = new mongoose.Types.ObjectId().toString();
+  const mostRecentId = new mongoose.Types.ObjectId();
+  const olderId = new mongoose.Types.ObjectId();
+  const token = jwt.sign(
+    { sub: currentUserId },
+    process.env.JWT_SECRET || "tp1-development-secret",
+  );
+  const originalAggregate = Message.aggregate;
+  const originalFind = User.find;
+  let pipeline;
+  Message.aggregate = async (value) => {
+    pipeline = value;
+    return [{ _id: mostRecentId }, { _id: olderId }];
+  };
+  User.find = (filter) => {
+    const query = {
+      select() {
+        return this;
+      },
+      sort() {
+        return this;
+      },
+      limit() {
+        return this;
+      },
+      lean: async () =>
+        filter._id.$in
+          ? [
+              { _id: olderId, name: "Ancien contact" },
+              { _id: mostRecentId, name: "Contact récent" },
+            ]
+          : [{ _id: new mongoose.Types.ObjectId(), name: "Autre membre" }],
+    };
+    return query;
+  };
+
+  try {
+    const response = await fetch(`${base}/api/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(
+      body.map((member) => member.name),
+      ["Contact récent", "Ancien contact", "Autre membre"],
+    );
+    assert.equal(pipeline.at(-1).$limit, 100);
+    assert.equal(pipeline[0].$match.$or[0].senderId.toString(), currentUserId);
+  } finally {
+    Message.aggregate = originalAggregate;
+    User.find = originalFind;
   }
 });
 

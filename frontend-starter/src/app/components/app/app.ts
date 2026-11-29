@@ -2,18 +2,21 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { EMPTY, catchError, switchMap, timer } from 'rxjs';
 import { AuthService } from '../../shared/services/auth.service';
+import { AppLanguage, I18nService } from '../../shared/services/i18n.service';
 import { MessagingService } from '../../shared/services/messaging.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 type AppTheme = 'dark' | 'light' | 'grey';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterOutlet, TranslatePipe],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
+  readonly i18n = inject(I18nService);
   readonly messaging = inject(MessagingService);
   private readonly router = inject(Router);
   readonly theme = signal<AppTheme>(this.loadTheme());
@@ -44,6 +47,10 @@ export class AppComponent {
   setTheme(theme: AppTheme): void {
     this.theme.set(theme);
     this.applyTheme(theme);
+  }
+
+  setLanguage(language: AppLanguage): void {
+    this.i18n.setLanguage(language);
   }
 
   private loadTheme(): AppTheme {

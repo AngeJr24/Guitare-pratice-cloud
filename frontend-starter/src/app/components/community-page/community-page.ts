@@ -1,4 +1,3 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import {
   FormControl,
@@ -16,9 +15,12 @@ import {
   PostVisibility,
 } from '../../shared/models/community-post.model';
 import { CommunityService } from '../../shared/services/community.service';
+import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule],
+  imports: [LocalizedDatePipe, LocalizedNumberPipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './community-page.html',
   styleUrl: './community-page.css',
 })

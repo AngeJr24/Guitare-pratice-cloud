@@ -1,56 +1,56 @@
 <section class="page">
   <div class="hero">
-    <p class="eyebrow">ÉCOUTER ENSEMBLE</p>
-    <h1>{{ ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists' }}</h1>
+    <p class="eyebrow">{{ 'ÉCOUTER ENSEMBLE' | translate }}</p>
+    <h1>{{ (ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists') | translate }}</h1>
     <p>
       @if (ownedPlaylistsOnly) {
-        Retrouvez et gérez les playlists que vous avez créées.
+        {{ 'Retrouvez et gérez les playlists que vous avez créées.' | translate }}
       } @else {
-        Créez des listes privées, publiques ou collaboratives et découvrez celles partagées par les membres.
+        {{ 'Créez des listes privées, publiques ou collaboratives et découvrez celles partagées par les membres.' | translate }}
       }
     </p>
   </div>
 
   <div class="layout">
     <aside class="card sidebar">
-      <h2>Créer une playlist</h2>
+      <h2>{{ 'Créer une playlist' | translate }}</h2>
       <form [formGroup]="createForm" (ngSubmit)="createPlaylist()">
         <label class="field">
-          Nom
-          <input formControlName="name" maxlength="80" placeholder="Ex. Répétition du groupe" />
+          {{ 'Nom' | translate }}
+          <input formControlName="name" maxlength="80" [placeholder]="'Ex. Répétition du groupe' | translate" />
         </label>
         @if (createForm.controls.name.touched && createForm.controls.name.invalid) {
-          <p class="message error">Saisissez un nom de 1 à 80 caractères.</p>
+          <p class="message error">{{ 'Saisissez un nom de 1 à 80 caractères.' | translate }}</p>
         }
         <label class="field">
-          Visibilité
+          {{ 'Visibilité' | translate }}
           <select formControlName="visibility">
-            <option value="private">Privée — visible par moi seul</option>
-            <option value="public">Publique — écoute par les membres</option>
-            <option value="collaborative">Collaborative — les membres peuvent contribuer</option>
+            <option value="private">{{ 'Privée — visible par moi seul' | translate }}</option>
+            <option value="public">{{ 'Publique — écoute par les membres' | translate }}</option>
+            <option value="collaborative">{{ 'Collaborative — les membres peuvent contribuer' | translate }}</option>
           </select>
         </label>
-        <button type="submit" [disabled]="saving() || createForm.invalid">Créer</button>
+        <button type="submit" [disabled]="saving() || createForm.invalid">{{ 'Créer' | translate }}</button>
       </form>
 
       <div class="section-heading">
-        <h2>{{ ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists accessibles' }}</h2>
-        <button type="button" class="secondary" (click)="loadPlaylists()" [disabled]="loadingPlaylists()">Actualiser</button>
+        <h2>{{ (ownedPlaylistsOnly ? 'Mes playlists' : 'Playlists accessibles') | translate }}</h2>
+        <button type="button" class="secondary" (click)="loadPlaylists()" [disabled]="loadingPlaylists()">{{ 'Actualiser' | translate }}</button>
       </div>
       @if (loadingPlaylists()) {
-        <p class="message info">Chargement des playlists…</p>
+        <p class="message info">{{ 'Chargement des playlists…' | translate }}</p>
       }
       @if (listError()) {
-        <p class="message error">{{ listError() }}</p>
+        <p class="message error">{{ listError() | translate }}</p>
       }
       <label class="field search-field">
-        {{ ownedPlaylistsOnly ? 'Rechercher parmi mes playlists' : 'Rechercher une playlist' }}
+        {{ (ownedPlaylistsOnly ? 'Rechercher parmi mes playlists' : 'Rechercher une playlist') | translate }}
         <input
           type="search"
           [value]="playlistSearch()"
           (input)="playlistSearch.set($any($event.target).value)"
-          placeholder="Nom ou créateur"
-          aria-label="Rechercher une playlist par nom ou créateur"
+          [placeholder]="'Nom ou créateur' | translate"
+          [attr.aria-label]="'Rechercher une playlist par nom ou créateur' | translate"
         />
       </label>
       <ul class="playlist-list">
@@ -58,15 +58,15 @@
           <li>
             <button type="button" class="playlist-choice" [class.active]="selectedPlaylist()?.id === playlist.id" (click)="openPlaylist(playlist)">
               <span>{{ playlist.name }}</span>
-              <small>{{ playlist.visibility }} · par {{ playlist.owner.name }} · {{ playlist.trackCount }} piste(s)</small>
+              <small>{{ playlist.visibility | translate }} · {{ 'par' | translate }} {{ playlist.owner.name }} · {{ playlist.trackCount }} {{ 'piste(s)' | translate }}</small>
             </button>
           </li>
         } @empty {
           @if (playlistSearch().trim()) {
-            <li class="empty-state">Aucune playlist ne correspond à cette recherche.</li>
+            <li class="empty-state">{{ 'Aucune playlist ne correspond à cette recherche.' | translate }}</li>
           } @else if (!loadingPlaylists() && !listError()) {
             <li class="empty-state">
-              {{ ownedPlaylistsOnly ? 'Vous n’avez pas encore créé de playlist.' : 'Aucune playlist visible pour le moment.' }}
+              {{ (ownedPlaylistsOnly ? 'Vous n’avez pas encore créé de playlist.' : 'Aucune playlist visible pour le moment.') | translate }}
             </li>
           }
         }
@@ -75,38 +75,38 @@
 
     <article class="card details">
       @if (actionError()) {
-        <p class="message error" role="alert">{{ actionError() }}</p>
+        <p class="message error" role="alert">{{ actionError() | translate }}</p>
       }
       @if (actionSuccess()) {
-        <p class="message success" role="status">{{ actionSuccess() }}</p>
+        <p class="message success" role="status">{{ actionSuccess() | translate }}</p>
       }
       @if (selectedPlaylist(); as playlist) {
         <div class="section-heading">
           <div>
-            <p class="eyebrow">PLAYLIST {{ playlist.visibility }}</p>
+            <p class="eyebrow">{{ 'PLAYLIST' | translate }} {{ playlist.visibility | translate }}</p>
             <h2>{{ playlist.name }}</h2>
-            <p class="muted">Créée par {{ playlist.owner.name }} · {{ playlist.trackCount }} piste(s)</p>
+            <p class="muted">{{ 'Créée par' | translate }} {{ playlist.owner.name }} · {{ playlist.trackCount }} {{ 'piste(s)' | translate }}</p>
           </div>
         </div>
 
         @if (isOwner(playlist)) {
           <form class="edit-form" [formGroup]="editForm" (ngSubmit)="savePlaylist()">
             <label class="field">
-              Nom
+              {{ 'Nom' | translate }}
               <input formControlName="name" maxlength="80" />
             </label>
             <label class="field">
-              Visibilité
+              {{ 'Visibilité' | translate }}
               <select formControlName="visibility">
-                <option value="private">Privée</option>
-                <option value="public">Publique</option>
-                <option value="collaborative">Collaborative</option>
+                <option value="private">{{ 'Privée' | translate }}</option>
+                <option value="public">{{ 'Publique' | translate }}</option>
+                <option value="collaborative">{{ 'Collaborative' | translate }}</option>
               </select>
             </label>
             <div class="playlist-actions">
-              <button type="submit" [disabled]="saving() || editName.invalid">Enregistrer les réglages</button>
+              <button type="submit" [disabled]="saving() || editName.invalid">{{ 'Enregistrer les réglages' | translate }}</button>
               <button type="button" class="danger" (click)="deletePlaylist()" [disabled]="deletingPlaylist()">
-                {{ deletingPlaylist() ? 'Suppression…' : 'Supprimer la playlist' }}
+                {{ (deletingPlaylist() ? 'Suppression…' : 'Supprimer la playlist') | translate }}
               </button>
             </div>
           </form>
@@ -114,36 +114,36 @@
 
         @if (isOwner(playlist) || playlist.visibility === 'collaborative') {
           <section class="add-track">
-            <h3>Ajouter une piste de ma bibliothèque</h3>
+            <h3>{{ 'Ajouter une piste de ma bibliothèque' | translate }}</h3>
             @if (loadingTracks()) {
-              <p class="message info">Chargement de votre bibliothèque…</p>
+              <p class="message info">{{ 'Chargement de votre bibliothèque…' | translate }}</p>
             } @else if (trackError()) {
-              <p class="message error">{{ trackError() }}</p>
+              <p class="message error">{{ trackError() | translate }}</p>
             } @else if (availableTracks().length) {
               <div class="add-controls">
-                <select [formControl]="selectedTrackId" aria-label="Piste à ajouter">
+                <select [formControl]="selectedTrackId" [attr.aria-label]="'Piste à ajouter' | translate">
                   @for (track of availableTracks(); track track.id) {
                     <option [value]="track.id">{{ track.title }}</option>
                   }
                 </select>
                 <button type="button" (click)="addTrack()" [disabled]="addingTrack() || !selectedTrackId.value">
-                  {{ addingTrack() ? 'Ajout…' : 'Ajouter' }}
+                  {{ (addingTrack() ? 'Ajout…' : 'Ajouter') | translate }}
                 </button>
               </div>
             } @else {
-              <p class="muted">Aucune piste personnelle disponible à ajouter.</p>
+              <p class="muted">{{ 'Aucune piste personnelle disponible à ajouter.' | translate }}</p>
             }
           </section>
         }
 
         <label class="field search-field">
-          Rechercher une piste dans cette playlist
+          {{ 'Rechercher une piste dans cette playlist' | translate }}
           <input
             type="search"
             [value]="trackSearch()"
             (input)="trackSearch.set($any($event.target).value)"
-            placeholder="Titre ou nom du fichier"
-            aria-label="Rechercher une piste dans la playlist"
+            [placeholder]="'Titre ou nom du fichier' | translate"
+            [attr.aria-label]="'Rechercher une piste dans la playlist' | translate"
           />
         </label>
         <div class="track-list">
@@ -151,13 +151,13 @@
             <article class="track-row">
               <div>
                 <h3>{{ entry.track.title }}</h3>
-                <p>{{ entry.track.originalName }} · Ajoutée le {{ entry.addedAt | date:'short' }}</p>
+                <p>{{ entry.track.originalName }} · {{ 'Ajoutée le' | translate }} {{ entry.addedAt | localizedDate:'short' }}</p>
               </div>
               <div class="track-actions">
-                <button type="button" class="secondary" (click)="playTrack(entry)">Écouter</button>
+                <button type="button" class="secondary" (click)="playTrack(entry)">{{ 'Écouter' | translate }}</button>
                 @if (canRemoveTrack(entry)) {
                   <button type="button" class="danger" (click)="removeTrack(entry)" [disabled]="removingTrackId() !== null">
-                    {{ removingTrackId() === entry.track.id ? 'Retrait…' : 'Retirer' }}
+                    {{ (removingTrackId() === entry.track.id ? 'Retrait…' : 'Retirer') | translate }}
                   </button>
                 }
               </div>
@@ -165,26 +165,26 @@
           } @empty {
             <p class="empty-state">
               @if (trackSearch().trim()) {
-                Aucune piste ne correspond à cette recherche.
+                {{ 'Aucune piste ne correspond à cette recherche.' | translate }}
               } @else {
-                Cette playlist ne contient pas encore de piste.
+                {{ 'Cette playlist ne contient pas encore de piste.' | translate }}
               }
             </p>
           }
         </div>
         @if (audioUrl()) {
           <div class="player">
-            <p>Lecture de {{ currentAudioTrackTitle() }}</p>
+            <p>{{ 'Lecture de {title}' | translate:{title: currentAudioTrackTitle() ?? ''} }}</p>
             <audio [src]="audioUrl()" controls autoplay></audio>
           </div>
         }
         @if (audioError()) {
-          <p class="message error">{{ audioError() }}</p>
+          <p class="message error">{{ audioError() | translate }}</p>
         }
       } @else {
         <div class="empty-detail">
-          <h2>Choisissez une playlist</h2>
-          <p>Vos playlists et celles partagées par les autres membres apparaîtront ici.</p>
+          <h2>{{ 'Choisissez une playlist' | translate }}</h2>
+          <p>{{ 'Vos playlists et celles partagées par les autres membres apparaîtront ici.' | translate }}</p>
         </div>
       }
     </article>

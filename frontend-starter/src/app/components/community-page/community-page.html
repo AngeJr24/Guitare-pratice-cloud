@@ -1,13 +1,13 @@
 <section class="community">
   <div class="hero">
-    <p class="eyebrow">COMMUNAUTÉ MUSICALE</p>
-    <h1>Le fil de la communauté</h1>
-    <p>Partage tes découvertes et tes coups de cœur musicaux.</p>
+    <p class="eyebrow">{{ 'COMMUNAUTÉ MUSICALE' | translate }}</p>
+    <h1>{{ 'Le fil de la communauté' | translate }}</h1>
+    <p>{{ 'Partage tes découvertes et tes coups de cœur musicaux.' | translate }}</p>
   </div>
 
   <div class="community-layout">
-    <aside class="community-sidebar" aria-label="Navigation de la communauté">
-      <p class="eyebrow">NAVIGATION</p>
+    <aside class="community-sidebar" [attr.aria-label]="'Navigation de la communauté' | translate">
+      <p class="eyebrow">{{ 'NAVIGATION' | translate }}</p>
       <button
         type="button"
         class="sidebar-link"
@@ -15,7 +15,7 @@
         [attr.aria-current]="view() === 'create' ? 'page' : null"
         (click)="selectView('create')"
       >
-        Créer une publication
+        {{ 'Créer une publication' | translate }}
       </button>
       <button
         type="button"
@@ -24,7 +24,7 @@
         [attr.aria-current]="view() === 'recent' ? 'page' : null"
         (click)="selectView('recent')"
       >
-        Publications récentes
+        {{ 'Publications récentes' | translate }}
       </button>
       <button
         type="button"
@@ -33,26 +33,26 @@
         [attr.aria-current]="view() === 'mine' ? 'page' : null"
         (click)="selectView('mine')"
       >
-        Mes publications
+        {{ 'Mes publications' | translate }}
       </button>
     </aside>
 
     <div class="community-content">
       @if (view() === 'create') {
       <article class="card composer">
-        <h2>Créer une publication</h2>
+        <h2>{{ 'Créer une publication' | translate }}</h2>
         <form [formGroup]="form" (ngSubmit)="publish()">
-          <label for="post-content">Ton message</label>
+          <label for="post-content">{{ 'Ton message' | translate }}</label>
           <textarea
             id="post-content"
             [formControl]="content"
             maxlength="2000"
             rows="4"
-            placeholder="Partage une idée, une photo ou une vidéo…"
+            [placeholder]="'Partage une idée, une photo ou une vidéo…' | translate"
           ></textarea>
           <span class="character-count">{{ content.value.length }} / 2000</span>
 
-          <label for="post-media">Ajouter des photos ou vidéos (5 maximum, 25 Mo chacune)</label>
+          <label for="post-media">{{ 'Ajouter des photos ou vidéos (5 maximum, 25 Mo chacune)' | translate }}</label>
           <input
             id="post-media"
             type="file"
@@ -65,25 +65,25 @@
             <ul class="selected-media">
               @for (file of mediaFiles(); track file.name + $index) {
                 <li>
-                  <span>{{ file.name }} · {{ (file.size / 1024 / 1024) | number:'1.1-2' }} Mo</span>
-                  <button type="button" class="secondary" (click)="removeMediaFile($index)">Retirer</button>
+                  <span>{{ file.name }} · {{ (file.size / 1024 / 1024) | localizedNumber:'1.1-2' }} {{ 'Mo' | translate }}</span>
+                  <button type="button" class="secondary" (click)="removeMediaFile($index)">{{ 'Retirer' | translate }}</button>
                 </li>
               }
             </ul>
           }
 
-          <label for="post-visibility">Visibilité</label>
+          <label for="post-visibility">{{ 'Visibilité' | translate }}</label>
           <select id="post-visibility" [formControl]="visibility">
-            <option value="public">Publique — visible par les membres</option>
-            <option value="private">Privée — visible uniquement par moi</option>
+            <option value="public">{{ 'Publique — visible par les membres' | translate }}</option>
+            <option value="private">{{ 'Privée — visible uniquement par moi' | translate }}</option>
           </select>
           <div class="composer-footer">
-            <span>Publication {{ visibility.value === 'public' ? 'publique' : 'privée' }}</span>
+            <span>{{ 'Publication' | translate }} {{ (visibility.value === 'public' ? 'publique' : 'privée') | translate }}</span>
             <button
               type="submit"
               [disabled]="publishing() || (!content.value.trim() && !mediaFiles().length)"
             >
-              {{ publishing() ? 'Publication…' : 'Publier' }}
+              {{ (publishing() ? 'Publication…' : 'Publier') | translate }}
             </button>
           </div>
         </form>
@@ -100,25 +100,25 @@
       }
 
       @if (view() !== 'create') {
-      <section class="feed" aria-label="Fil des publications">
+      <section class="feed" [attr.aria-label]="'Fil des publications' | translate">
         <div class="feed-heading">
           <div>
-            <p class="eyebrow">{{ view() === 'mine' ? 'VOTRE ESPACE' : 'À DÉCOUVRIR' }}</p>
-            <h2>{{ view() === 'mine' ? 'Mes publications' : 'Publications récentes' }}</h2>
+          <p class="eyebrow">{{ (view() === 'mine' ? 'VOTRE ESPACE' : 'À DÉCOUVRIR') | translate }}</p>
+          <h2>{{ (view() === 'mine' ? 'Mes publications' : 'Publications récentes') | translate }}</h2>
           </div>
           <div class="feed-tools">
             <button type="button" class="secondary" (click)="load()" [disabled]="loading()">
-              Actualiser
+              {{ 'Actualiser' | translate }}
             </button>
           </div>
         </div>
         @if (view() === 'mine') {
           <p class="feed-description">
-            Retrouvez ici vos publications publiques et privées. Vous pouvez les modifier ou les supprimer.
+            {{ 'Retrouvez ici vos publications publiques et privées. Vous pouvez les modifier ou les supprimer.' | translate }}
           </p>
         } @else {
           <p class="feed-description">
-            Toutes les publications récentes sont consultables ici, y compris les vôtres.
+            {{ 'Toutes les publications récentes sont consultables ici, y compris les vôtres.' | translate }}
           </p>
         }
         @if (actionError()) {
@@ -129,10 +129,10 @@
         }
 
         @if (loading()) {
-          <p class="message info" role="status">Chargement du fil…</p>
+          <p class="message info" role="status">{{ 'Chargement du fil…' | translate }}</p>
         }
         @if (loadError()) {
-          <p class="message error" role="alert">{{ loadError() }}</p>
+          <p class="message error" role="alert">{{ loadError() | translate }}</p>
         }
         @for (post of posts(); track post.id) {
           <article class="card post">
@@ -146,12 +146,12 @@
           }
           <div>
             <strong>{{ post.author.name }}</strong>
-            <time [attr.datetime]="post.createdAt">{{ post.createdAt | date:'medium' }}</time>
+            <time [attr.datetime]="post.createdAt">{{ post.createdAt | localizedDate:'medium' }}</time>
           </div>
           @if (view() === 'mine' && post.author.id === currentUserId()) {
             <div class="post-management">
               <span class="visibility" [class.private]="post.visibility === 'private'">
-                {{ post.visibility === 'private' ? 'Privée' : 'Publique' }}
+                {{ (post.visibility === 'private' ? 'Privée' : 'Publique') | translate }}
               </span>
               <button
                 type="button"
@@ -159,9 +159,9 @@
                 (click)="togglePostVisibility(post)"
                 [disabled]="savingPostId() === post.id"
               >
-                {{ savingPostId() === post.id
+                {{ (savingPostId() === post.id
                   ? 'Mise à jour…'
-                  : post.visibility === 'private' ? 'Rendre publique' : 'Rendre privée' }}
+                  : post.visibility === 'private' ? 'Rendre publique' : 'Rendre privée') | translate }}
               </button>
               <button
                 type="button"
@@ -169,7 +169,7 @@
                 (click)="startEditing(post)"
                 [disabled]="editingPostId() !== null || savingPostId() === post.id"
               >
-                Modifier
+                {{ 'Modifier' | translate }}
               </button>
               <button
                 type="button"
@@ -177,7 +177,7 @@
                 (click)="deletePost(post)"
                 [disabled]="deletingPostId() === post.id"
               >
-                {{ deletingPostId() === post.id ? 'Suppression…' : 'Supprimer' }}
+                {{ (deletingPostId() === post.id ? 'Suppression…' : 'Supprimer') | translate }}
               </button>
             </div>
           }
@@ -193,13 +193,13 @@
                 (click)="loadPostAudio(post)"
                 [disabled]="loadingAudioPostIds().includes(post.id)"
               >
-                {{ loadingAudioPostIds().includes(post.id) ? 'Chargement…' : 'Écouter le morceau' }}
+                {{ (loadingAudioPostIds().includes(post.id) ? 'Chargement…' : 'Écouter le morceau') | translate }}
               </button>
             }
             @if (audioErrors()[post.id]) {
-              <p class="message error" role="alert">{{ audioErrors()[post.id] }}</p>
+              <p class="message error" role="alert">{{ audioErrors()[post.id] | translate }}</p>
             }
-            <div class="audio-meta">{{ post.audio.originalName }} • {{ (post.audio.size / 1024 / 1024) | number:'1.1-2' }} Mo</div>
+            <div class="audio-meta">{{ post.audio.originalName }} • {{ (post.audio.size / 1024 / 1024) | localizedNumber:'1.1-2' }} {{ 'Mo' | translate }}</div>
           </div>
         }
         @if (post.media.length) {
@@ -213,37 +213,37 @@
                 }
               } @else if (mediaErrors()[mediaKey(post.id, media.id)]) {
                 <p class="message error" role="alert">
-                  {{ mediaErrors()[mediaKey(post.id, media.id)] }}
+                  {{ mediaErrors()[mediaKey(post.id, media.id)] | translate }}
                 </p>
               } @else {
-                <p class="message info" role="status">Chargement de {{ media.originalName }}…</p>
+                <p class="message info" role="status">{{ 'Chargement de {name}…' | translate:{name: media.originalName} }}</p>
               }
             }
           </div>
         }
         @if (editingPostId() === post.id) {
           <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveEdit(post)">
-            <label [for]="'edit-content-' + post.id">Modifier le texte</label>
+            <label [for]="'edit-content-' + post.id">{{ 'Modifier le texte' | translate }}</label>
             <textarea
               [id]="'edit-content-' + post.id"
               [formControl]="editContent"
               maxlength="2000"
               rows="4"
             ></textarea>
-            <label [for]="'edit-visibility-' + post.id">Visibilité</label>
+            <label [for]="'edit-visibility-' + post.id">{{ 'Visibilité' | translate }}</label>
             <select
               [id]="'edit-visibility-' + post.id"
               [formControl]="editVisibility"
             >
-              <option value="public">Publique — visible par les membres</option>
-              <option value="private">Privée — visible uniquement par moi</option>
+              <option value="public">{{ 'Publique — visible par les membres' | translate }}</option>
+              <option value="private">{{ 'Privée — visible uniquement par moi' | translate }}</option>
             </select>
             <div class="edit-actions">
               <button type="submit" [disabled]="savingPostId() === post.id">
-                {{ savingPostId() === post.id ? 'Enregistrement…' : 'Enregistrer' }}
+                {{ (savingPostId() === post.id ? 'Enregistrement…' : 'Enregistrer') | translate }}
               </button>
               <button type="button" class="secondary" (click)="cancelEditing()">
-                Annuler
+                {{ 'Annuler' | translate }}
               </button>
             </div>
           </form>
@@ -251,15 +251,15 @@
           <p class="post-content">{{ post.content }}</p>
         }
         @if (view() !== 'mine') {
-        <section class="post-social" [attr.aria-label]="'Réactions et commentaires de ' + post.author.name">
-          <div class="reaction-actions" role="group" aria-label="Réagir à cette publication">
+        <section class="post-social" [attr.aria-label]="'Réactions et commentaires de {name}' | translate:{name: post.author.name}">
+          <div class="reaction-actions" role="group" [attr.aria-label]="'Réagir à cette publication' | translate">
             @for (reaction of reactionOptions; track reaction.type) {
               <button
                 type="button"
                 class="reaction-button"
                 [class.selected]="post.myReaction === reaction.type"
                 [attr.aria-pressed]="post.myReaction === reaction.type"
-                [attr.aria-label]="reaction.label + ', ' + post.reactionCounts[reaction.type] + ' réactions'"
+                [attr.aria-label]="'{label}, {count} réactions' | translate:{label: reaction.label, count: post.reactionCounts[reaction.type]}"
                 (click)="toggleReaction(post, reaction.type)"
                 [disabled]="savingReactionPostIds().includes(post.id)"
               >
@@ -276,41 +276,41 @@
               [attr.aria-expanded]="openCommentPostIds().includes(post.id)"
               (click)="toggleComments(post)"
             >
-              Commentaires
+              {{ 'Commentaires' | translate }}
             </button>
           </div>
           @if (reactionErrors()[post.id]) {
-            <p class="message error" role="alert">{{ reactionErrors()[post.id] }}</p>
+            <p class="message error" role="alert">{{ reactionErrors()[post.id] | translate }}</p>
           }
           @if (openCommentPostIds().includes(post.id)) {
             <div class="comments-panel">
-              <h3>Commentaires</h3>
+              <h3>{{ 'Commentaires' | translate }}</h3>
               @if (loadingCommentPostIds().includes(post.id)) {
-                <p class="message info" role="status">Chargement des commentaires…</p>
+                <p class="message info" role="status">{{ 'Chargement des commentaires…' | translate }}</p>
               }
               @for (comment of commentsFor(post.id); track comment.id) {
                 <article class="comment">
                   <div class="comment-heading">
                     <strong>{{ comment.author.name }}</strong>
-                    <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | date:'medium' }}</time>
+                    <time [attr.datetime]="comment.createdAt">{{ comment.createdAt | localizedDate:'medium' }}</time>
                   </div>
                   <p>{{ comment.content }}</p>
                 </article>
               } @empty {
                 @if (!loadingCommentPostIds().includes(post.id) && !commentErrors()[post.id]) {
-                  <p class="comments-empty">Pas encore de commentaire. Lancez la discussion.</p>
+                  <p class="comments-empty">{{ 'Pas encore de commentaire. Lancez la discussion.' | translate }}</p>
                 }
               }
               @if (commentErrors()[post.id]) {
-                <p class="message error" role="alert">{{ commentErrors()[post.id] }}</p>
+                <p class="message error" role="alert">{{ commentErrors()[post.id] | translate }}</p>
               }
               <form class="comment-form" (ngSubmit)="submitComment(post)">
-                <label class="visually-hidden" [for]="'comment-' + post.id">Ajouter un commentaire</label>
+                <label class="visually-hidden" [for]="'comment-' + post.id">{{ 'Ajouter un commentaire' | translate }}</label>
                 <textarea
                   [id]="'comment-' + post.id"
                   maxlength="1000"
                   rows="2"
-                  placeholder="Écrire un commentaire…"
+                  [placeholder]="'Écrire un commentaire…' | translate"
                   [value]="commentDraft(post.id)"
                   (input)="setCommentDraft(post.id, $event)"
                 ></textarea>
@@ -318,7 +318,7 @@
                   type="submit"
                   [disabled]="submittingCommentPostIds().includes(post.id) || !commentDraft(post.id).trim()"
                 >
-                  {{ submittingCommentPostIds().includes(post.id) ? 'Envoi…' : 'Commenter' }}
+                  {{ (submittingCommentPostIds().includes(post.id) ? 'Envoi…' : 'Commenter') | translate }}
                 </button>
               </form>
             </div>
@@ -329,11 +329,11 @@
         } @empty {
           @if (!loading() && !loadError()) {
             <article class="card empty-feed">
-              <h3>{{ view() === 'mine' ? 'Aucune publication à afficher' : 'Le fil est encore calme' }}</h3>
+              <h3>{{ (view() === 'mine' ? 'Aucune publication à afficher' : 'Le fil est encore calme') | translate }}</h3>
               <p>
-                {{ view() === 'mine'
+                {{ (view() === 'mine'
                   ? 'Vos publications apparaîtront ici. Partagez votre première découverte musicale.'
-                  : 'Sois le premier à partager une découverte musicale.' }}
+                  : 'Sois le premier à partager une découverte musicale.') | translate }}
               </p>
             </article>
           }
@@ -346,16 +346,16 @@
             (click)="goToPage(page() - 1)"
             [disabled]="page() === 1 || loading()"
           >
-            Précédent
+            {{ 'Précédent' | translate }}
           </button>
-          <span>Page {{ page() }} / {{ pages() }}</span>
+          <span>{{ 'Page {current} / {total}' | translate:{current: page(), total: pages()} }}</span>
           <button
             type="button"
             class="secondary"
             (click)="goToPage(page() + 1)"
             [disabled]="page() >= pages() || loading()"
           >
-            Suivant
+            {{ 'Suivant' | translate }}
           </button>
         </div>
       </section>

@@ -5,7 +5,7 @@
   [attr.aria-live]="kind() === 'error' ? 'assertive' : 'polite'"
 >
   <span>{{ message() }}</span>
-  <button type="button" aria-label="Fermer la notification" (click)="dismissed.emit()">
+  <button type="button" [attr.aria-label]="'Fermer la notification' | translate" (click)="dismissed.emit()">
     Fermer
   </button>
 </div>

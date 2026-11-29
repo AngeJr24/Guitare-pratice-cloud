@@ -1,83 +1,83 @@
 <section>
   <div class="hero">
-    <p class="eyebrow">MA BIBLIOTHÈQUE MUSICALE</p>
-    <h1>Mes morceaux</h1>
-    <p>Retrouvez vos imports et les découvertes enregistrées depuis la communauté.</p>
+    <p class="eyebrow">{{ 'MA BIBLIOTHÈQUE MUSICALE' | translate }}</p>
+    <h1>{{ 'Mes morceaux' | translate }}</h1>
+    <p>{{ 'Retrouvez vos imports et les découvertes enregistrées depuis la communauté.' | translate }}</p>
   </div>
 
   <div class="grid">
     <article class="card upload-card">
-      <h2>Importer</h2>
+      <h2>{{ 'Importer' | translate }}</h2>
       <label class="field">
-        <span>Titre</span>
-        <input [formControl]="title" placeholder="Ex. Groove 01" />
+        <span>{{ 'Titre' | translate }}</span>
+        <input [formControl]="title" [placeholder]="'Ex. Groove 01' | translate" />
       </label>
       <label class="field">
-        <span>Fichier audio</span>
+        <span>{{ 'Fichier audio' | translate }}</span>
         <input id="track-file-input" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a" (change)="choose($event)" [disabled]="uploadLoading()" />
       </label>
 
       @if (uploadLoading()) {
         <div class="upload-progress" role="status" aria-live="polite">
           @if (uploadProgress() !== null) {
-            <label for="track-upload-progress">Envoi du fichier : {{ uploadProgress() }} %</label>
+            <label for="track-upload-progress">{{ 'Envoi du fichier :' | translate }} {{ uploadProgress() }} %</label>
             <progress id="track-upload-progress" max="100" [value]="uploadProgress() ?? 0"></progress>
           } @else {
-            <span>Envoi du fichier en cours — progression indisponible.</span>
-            <progress aria-label="Envoi du fichier en cours" max="100"></progress>
+            <span>{{ 'Envoi du fichier en cours — progression indisponible.' | translate }}</span>
+            <progress [attr.aria-label]="'Envoi du fichier en cours' | translate" max="100"></progress>
           }
         </div>
       }
 
       @if (uploadError()) {
-        <p class="message error">{{ uploadError() }}</p>
+        <p class="message error">{{ uploadError() | translate }}</p>
       }
       @if (uploadSuccess()) {
-        <p class="message success">{{ uploadSuccess() }}</p>
+        <p class="message success">{{ uploadSuccess() | translate }}</p>
       }
       @if (!uploadLoading() && uploadProgress() === 100 && uploadSuccess()) {
         <label class="upload-progress" for="track-upload-progress">
-          Enregistrement efféctué avec succès : 100 %
+          {{ 'Enregistrement effectué avec succès : 100 %' | translate }}
           <progress id="track-upload-progress" max="100" value="100"></progress>
         </label>
       }
 
       <button type="button" (click)="upload()" [disabled]="uploadLoading() || !file">
         @if (uploadLoading()) {
-          <span>Envoi…</span>
+          <span>{{ 'Envoi…' | translate }}</span>
         } @else {
-          <span>Envoyer</span>
+          <span>{{ 'Envoyer' | translate }}</span>
         }
       </button>
     </article>
 
     <article class="card library-card">
       <div class="row">
-        <h2>Ma bibliothèque audio</h2>
-        <button type="button" class="secondary" (click)="load()" [disabled]="loading()">Actualiser</button>
+        <h2>{{ 'Ma bibliothèque audio' | translate }}</h2>
+        <button type="button" class="secondary" (click)="load()" [disabled]="loading()">{{ 'Actualiser' | translate }}</button>
       </div>
       <p class="library-description">
-        Les morceaux que vous avez importés dans votre bibliothèque personnelle.
+        {{ 'Les morceaux que vous avez importés dans votre bibliothèque personnelle.' | translate }}
       </p>
 
       <label class="field filter-field">
-        <span>Rechercher dans toute la bibliothèque</span>
+        <span>{{ 'Rechercher dans toute la bibliothèque' | translate }}</span>
         <input
           type="search"
           [value]="filter()"
           (input)="searchTracks($any($event.target).value)"
           maxlength="100"
-          placeholder="Titre ou nom du fichier"
-          aria-label="Rechercher une piste dans toute la bibliothèque audio"
+          [placeholder]="'Titre ou nom du fichier' | translate"
+          [attr.aria-label]="'Rechercher une piste dans toute la bibliothèque audio' | translate"
         />
       </label>
 
       @if (loading()) {
-        <p class="message info">Chargement des pistes…</p>
+        <p class="message info">{{ 'Chargement des pistes…' | translate }}</p>
       }
 
       @if (listError()) {
-        <p class="message error">{{ listError() }}</p>
+        <p class="message error">{{ listError() | translate }}</p>
       }
 
       <div class="track-list">
@@ -85,10 +85,10 @@
           <article class="track-card" [class.active]="currentTrackId() === track.id">
             <div class="track-info">
               <h3>{{ track.title }}</h3>
-              <p>{{ track.originalName }} · {{ track.size }} octets</p>
+              <p>{{ track.originalName }} · {{ track.size | localizedNumber }} {{ 'octets' | translate }}</p>
             </div>
             <div class="track-actions">
-              <button type="button" class="play-button" (click)="play(track)" [attr.aria-label]="'Lire ' + track.title">
+              <button type="button" class="play-button" (click)="play(track)" [attr.aria-label]="'Lire {title}' | translate:{title: track.title}">
                 {{ currentTrackId() === track.id && audioUrl() ? '⏸' : '▶' }}
               </button>
               <button
@@ -96,35 +96,35 @@
                 class="delete-button"
                 (click)="deleteTrack(track)"
                 [disabled]="deletingTrackId() !== null"
-                [attr.aria-label]="'Supprimer ' + track.title"
+                [attr.aria-label]="'Supprimer {title}' | translate:{title: track.title}"
                 [attr.aria-busy]="deletingTrackId() === track.id"
               >
-                {{ deletingTrackId() === track.id ? 'Suppression…' : 'Supprimer' }}
+                {{ (deletingTrackId() === track.id ? 'Suppression…' : 'Supprimer') | translate }}
               </button>
             </div>
           </article>
         } @empty {
           @if (!loading()) {
             <p class="empty-state">
-              {{ filter().trim() ? 'Aucune piste ne correspond à la recherche.' : 'Votre bibliothèque ne contient aucune piste.' }}
+              {{ (filter().trim() ? 'Aucune piste ne correspond à la recherche.' : 'Votre bibliothèque ne contient aucune piste.') | translate }}
             </p>
           }
         }
       </div>
 
       <div class="pager">
-        <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1 || loading()">Précédent</button>
-        <span>Page {{ page() }} / {{ pages() }}</span>
-        <button type="button" (click)="go(page() + 1)" [disabled]="page() >= pages() || loading()">Suivant</button>
+        <button type="button" (click)="go(page() - 1)" [disabled]="page() === 1 || loading()">{{ 'Précédent' | translate }}</button>
+        <span>{{ 'Page {current} / {total}' | translate:{current: page(), total: pages()} }}</span>
+        <button type="button" (click)="go(page() + 1)" [disabled]="page() >= pages() || loading()">{{ 'Suivant' | translate }}</button>
       </div>
 
       @if (audioUrl()) {
         <div class="player-box">
           <p class="playing-label">
             @if (currentTrackId()) {
-              Lecture en cours
+              {{ 'Lecture en cours' | translate }}
             } @else {
-              Lecteur audio
+              {{ 'Lecteur audio' | translate }}
             }
           </p>
           <audio [src]="audioUrl()" controls autoplay></audio>
@@ -132,7 +132,7 @@
       }
 
       @if (audioError()) {
-        <p class="message error">{{ audioError() }}</p>
+        <p class="message error">{{ audioError() | translate }}</p>
       }
     </article>
   </div>

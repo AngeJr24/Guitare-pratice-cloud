@@ -1,33 +1,33 @@
 <section class="messages-page">
   <header class="page-heading">
-    <h1 class="eyebrow">Messagerie</h1>
+    <h1 class="eyebrow">{{ 'Messagerie' | translate }}</h1>
 
-    <p>Échangez en privé avec les membres de la communauté.</p>
+    <p>{{ 'Échangez en privé avec les membres de la communauté.' | translate }}</p>
   </header>
 
   @if (pageError()) {
-    <p class="message error" role="alert">{{ pageError() }}</p>
+    <p class="message error" role="alert">{{ pageError() | translate }}</p>
   }
   @if (service.unreadError()) {
-    <p class="message error" role="alert">{{ service.unreadError() }}</p>
+    <p class="message error" role="alert">{{ service.unreadError() | translate }}</p>
   }
 
   <div class="messaging-layout">
-    <aside class="card member-list" aria-label="Membres">
-      <h2>Membres</h2>
+    <aside class="card member-list" [attr.aria-label]="'Membres' | translate">
+      <h2>{{ 'Membres' | translate }}</h2>
       <label class="member-search">
-        Rechercher un membre
+        {{ 'Rechercher un membre' | translate }}
         <input
           #memberSearchInput
           type="search"
           [value]="memberSearch()"
           (input)="memberSearch.set(memberSearchInput.value)"
-          placeholder="Nom ou prénom"
+          [placeholder]="'Nom ou prénom' | translate"
           autocomplete="off"
         />
       </label>
       @if (loadingMembers()) {
-        <p>Chargement des membres…</p>
+        <p>{{ 'Chargement des membres…' | translate }}</p>
       }
       @for (member of filteredMembers(); track member.id) {
         <button
@@ -43,7 +43,10 @@
           }
           <span>{{ member.name }}</span>
           @if (service.unreadCount(member.id) > 0) {
-            <span class="unread-badge" [attr.aria-label]="service.unreadCount(member.id) + ' messages non lus'">
+            <span
+              class="unread-badge"
+              [attr.aria-label]="'{count} messages non lus' | translate:{count: service.unreadCount(member.id)}"
+            >
               {{ service.unreadCount(member.id) > 99 ? '99+' : service.unreadCount(member.id) }}
             </span>
           }
@@ -51,15 +54,15 @@
       } @empty {
         @if (!loadingMembers()) {
           @if (members().length === 0) {
-            <p>Aucun autre membre pour le moment.</p>
+            <p>{{ 'Aucun autre membre pour le moment.' | translate }}</p>
           } @else {
-            <p>Aucun membre ne correspond à cette recherche.</p>
+            <p>{{ 'Aucun membre ne correspond à cette recherche.' | translate }}</p>
           }
         }
       }
     </aside>
 
-    <section class="card conversation" aria-label="Conversation">
+    <section class="card conversation" [attr.aria-label]="'Conversation' | translate">
       @if (selectedMember(); as member) {
         <header class="conversation-heading">
           @if (avatarUrls()[member.id]; as photoUrl) {
@@ -69,13 +72,19 @@
           }
           <div class="conversation-member">
             <h2>{{ member.name }}</h2>
-            <span>Conversation privée</span>
+            <span>{{ 'Conversation privée' | translate }}</span>
           </div>
+          <button
+            type="button"
+            class="close-conversation-button"
+            [attr.aria-label]="'Fermer la conversation' | translate"
+            (click)="closeConversation()"
+          >{{ 'Fermer' | translate }}</button>
         </header>
 
         <div class="message-list" aria-live="polite">
           @if (loadingConversation()) {
-            <p>Chargement de la conversation…</p>
+            <p>{{ 'Chargement de la conversation…' | translate }}</p>
           }
           @for (message of messages(); track message.id) {
             <article
@@ -91,39 +100,68 @@
               }
               <div class="message-bubble">
                 <p>{{ message.content }}</p>
-                <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'short' }}</time>
+                <time [attr.datetime]="message.createdAt">{{ message.createdAt | localizedDate:'short' }}</time>
               </div>
             </article>
           } @empty {
             @if (!loadingConversation()) {
-              <p class="empty-conversation">Aucun message. Dites bonjour à {{ member.name }}.</p>
+              <p class="empty-conversation">{{ 'Aucun message. Dites bonjour à {name}.' | translate:{name: member.name} }}</p>
             }
           }
         </div>
 
         <form class="message-composer" [formGroup]="form" (ngSubmit)="send()">
-          <label for="message-content">Votre message</label>
+          <label for="message-content">{{ 'Votre message' | translate }}</label>
           <textarea
             id="message-content"
+            #messageInput
             [formControl]="content"
             maxlength="2000"
             rows="3"
-            placeholder="Écrire un message…"
+            [placeholder]="'Écrire un message…' | translate"
           ></textarea>
           <div class="composer-footer">
-            <span>{{ content.value.length }} / 2000</span>
-            <button type="submit" [disabled]="sending() || !content.value.trim()">
-              {{ sending() ? 'Envoi…' : 'Envoyer' }}
-            </button>
+            <div class="emoji-tools">
+              <button
+                type="button"
+                class="emoji-toggle"
+                [attr.aria-label]="'Insérer un emoji' | translate"
+                aria-controls="message-emoji-picker"
+                [attr.aria-expanded]="emojiPickerOpen()"
+                (click)="toggleEmojiPicker()"
+              >😀</button>
+              @if (emojiPickerOpen()) {
+                <div
+                  id="message-emoji-picker"
+                  class="emoji-picker"
+                  role="group"
+                  [attr.aria-label]="'Choisir un emoji' | translate"
+                >
+                  @for (emoji of emojiOptions; track emoji) {
+                    <button
+                      type="button"
+                      [attr.aria-label]="'Insérer {emoji}' | translate:{emoji: emoji}"
+                      (click)="insertEmoji(emoji, messageInput)"
+                    >{{ emoji }}</button>
+                  }
+                </div>
+              }
+            </div>
+            <div class="composer-submit">
+              <span>{{ content.value.length }} / 2000</span>
+              <button type="submit" [disabled]="sending() || !content.value.trim()">
+                {{ (sending() ? 'Envoi…' : 'Envoyer') | translate }}
+              </button>
+            </div>
           </div>
           @if (sendError()) {
-            <p class="message error" role="alert">{{ sendError() }}</p>
+            <p class="message error" role="alert">{{ sendError() | translate }}</p>
           }
         </form>
       } @else {
         <div class="empty-conversation">
-          <h2>Choisissez un membre</h2>
-          <p>Sélectionnez une personne pour ouvrir une conversation privée.</p>
+          <h2>{{ 'Choisissez un membre' | translate }}</h2>
+          <p>{{ 'Sélectionnez une personne pour ouvrir une conversation privée.' | translate }}</p>
         </div>
       }
     </section>

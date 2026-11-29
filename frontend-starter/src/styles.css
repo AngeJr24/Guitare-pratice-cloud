@@ -114,6 +114,10 @@ header small { opacity: 0.7; }
 nav { display: flex; gap: 1rem; align-items: center; }
 a { color: var(--link-color); }
 header a { color: var(--header-text); }
+:focus-visible {
+  outline: 3px solid var(--accent-strong, #3b82f6);
+  outline-offset: 3px;
+}
 main { max-width: 1050px; margin: 2rem auto; padding: 0 1rem; }
 .hero { margin-bottom: 1rem; padding: 2rem; color: var(--header-text); background: linear-gradient(120deg, var(--header-bg), rgba(39, 108, 87, 0.85)); border-radius: 20px; }
 .eyebrow { letter-spacing: 0.15em; font-size: 0.75rem; }

@@ -1,4 +1,4 @@
-# Guitar Practice Cloud
+# Music cloud and chat room
 
 Guitar Practice Cloud est une application web de partage et de pratique
 musicale. Chaque membre dispose d’une bibliothèque audio personnelle, peut

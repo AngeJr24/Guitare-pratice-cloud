@@ -1,9 +1,11 @@
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../shared/services/auth.service';
+import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [LocalizedDatePipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',
 })

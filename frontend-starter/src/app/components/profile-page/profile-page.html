@@ -1,22 +1,22 @@
 <section class="card">
-  <h1>Mon profil</h1>
+  <h1>{{ 'Mon profil' | translate }}</h1>
   @if (auth.currentUser(); as user) {
     <div class="profile-photo-section">
-      <div class="profile-photo" aria-label="Photo de profil">
+      <div class="profile-photo" [attr.aria-label]="'Photo de profil' | translate">
         @if (photoUrl(); as url) {
-          <img [src]="url" alt="Photo de profil" />
+          <img [src]="url" [alt]="'Photo de profil' | translate" />
         } @else {
           <span aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
         }
       </div>
       <div class="profile-photo-actions">
-        <h2>Photo de profil</h2>
-        <p>Formats JPEG, PNG ou WebP, 5 Mo maximum.</p>
+        <h2>{{ 'Photo de profil' | translate }}</h2>
+        <p>{{ 'Formats JPEG, PNG ou WebP, 5 Mo maximum.' | translate }}</p>
         <label
           class="photo-upload-button"
           [class.disabled]="photoUploading() || photoDeleting()"
         >
-          {{ photoUploading() ? 'Envoi en cours…' : user.profilePhoto ? 'Remplacer la photo' : 'Ajouter une photo' }}
+          {{ (photoUploading() ? 'Envoi en cours…' : user.profilePhoto ? 'Remplacer la photo' : 'Ajouter une photo') | translate }}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -31,33 +31,33 @@
             (click)="deletePhoto()"
             [disabled]="photoDeleting() || photoUploading()"
           >
-            {{ photoDeleting() ? 'Suppression…' : 'Supprimer la photo' }}
+            {{ (photoDeleting() ? 'Suppression…' : 'Supprimer la photo') | translate }}
           </button>
         }
         @if (photoLoading()) {
-          <p role="status">Chargement de la photo…</p>
+          <p role="status">{{ 'Chargement de la photo…' | translate }}</p>
         }
         @if (photoError()) {
-          <p class="profile-message error" role="alert">{{ photoError() }}</p>
+          <p class="profile-message error" role="alert">{{ photoError() | translate }}</p>
         }
         @if (photoSuccess()) {
-          <p class="profile-message success" role="status">{{ photoSuccess() }}</p>
+          <p class="profile-message success" role="status">{{ photoSuccess() | translate }}</p>
         }
       </div>
     </div>
     <p>
       <b>{{ user.name }}</b><br />{{ user.email }}<br />
-      Membre depuis {{ user.createdAt.slice(0, 10) }}
+      {{ 'Membre depuis' | translate }} {{ user.createdAt | localizedDate:'shortDate' }}
     </p>
     <form [formGroup]="form" (ngSubmit)="save()">
-      <label>Nouveau nom<input formControlName="name" /></label>
-      <button type="submit" [disabled]="form.invalid">Enregistrer</button>
+      <label>{{ 'Nouveau nom' | translate }}<input formControlName="name" /></label>
+      <button type="submit" [disabled]="form.invalid">{{ 'Enregistrer' | translate }}</button>
     </form>
   }
   @if (profileError()) {
-    <p class="profile-message error" role="alert">{{ profileError() }}</p>
+    <p class="profile-message error" role="alert">{{ profileError() | translate }}</p>
   }
   @if (profileSuccess()) {
-    <p class="profile-message success" role="status">{{ profileSuccess() }}</p>
+    <p class="profile-message success" role="status">{{ profileSuccess() | translate }}</p>
   }
 </section>

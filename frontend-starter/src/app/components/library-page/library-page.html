@@ -1,20 +1,20 @@
 <section class="library-page">
   <div class="hero">
-    <p class="eyebrow">ESPACE MUSICAL</p>
-    <h1>Bibliothèque musicale</h1>
-    <p>Retrouvez vos morceaux importés et découvrez les playlists des membres.</p>
+    <p class="eyebrow">{{ 'ESPACE MUSICAL' | translate }}</p>
+    <h1>{{ 'Bibliothèque musicale' | translate }}</h1>
+    <p>{{ 'Retrouvez vos morceaux importés et découvrez les playlists des membres.' | translate }}</p>
   </div>
 
   <div class="library-layout">
-    <aside class="library-sidebar" aria-label="Navigation de la bibliothèque musicale">
-      <p class="eyebrow">NAVIGATION</p>
+    <aside class="library-sidebar" [attr.aria-label]="'Navigation de la bibliothèque musicale' | translate">
+      <p class="eyebrow">{{ 'NAVIGATION' | translate }}</p>
       <a
         routerLink="/library/tracks"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
       >
-        Ma bibliothèque audio
+        {{ 'Ma bibliothèque audio' | translate }}
       </a>
       <a
         routerLink="/library/playlists"
@@ -22,7 +22,7 @@
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
       >
-        Playlists
+        {{ 'Playlists' | translate }}
       </a>
       <a
         routerLink="/library/my-playlists"
@@ -30,7 +30,7 @@
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
       >
-        Mes playlists
+        {{ 'Mes playlists' | translate }}
       </a>
     </aside>
 

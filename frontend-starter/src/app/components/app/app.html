@@ -1,88 +1,78 @@
 <header>
   <div class="brand-block">
-    <b>Music cloud and chat room</b>
-    <small>Votre cloud et espace de messagerie</small>
+    <b>Guitar Practice Cloud</b>
+    <small>{{ 'Stocker vos sons et chatter avec vos amis' | translate }}</small>
   </div>
 
   @if (auth.token()) {
     <div class="welcome-banner" aria-live="polite">
-      <span class="welcome-label">Salut</span>
-      <span class="user-name">{{ auth.currentUser()?.name || 'Utilisateur' }}</span>
+      <span class="welcome-label">{{ 'Salut' | translate }}</span>
+      <span class="user-name">{{ auth.currentUser()?.name || ('Utilisateur' | translate) }}</span>
     </div>
   }
 
-  <nav aria-label="Navigation principale">
+  <nav [attr.aria-label]="'Navigation principale' | translate">
     @if (auth.token()) {
-      <a routerLink="/community">Fil social</a>
-      <a routerLink="/messages" class="messages-nav-link">
-        Messages
+      <a routerLink="/community" routerLinkActive="active">{{ 'Fil social' | translate }}</a>
+      <a routerLink="/messages" routerLinkActive="active" class="messages-nav-link">
+        {{ 'Messages' | translate }}
         @if (messaging.totalUnread() > 0) {
-          <span class="unread-badge" aria-label="messages non lus">
+          <span
+            class="unread-badge"
+            [attr.aria-label]="'{count} messages non lus' | translate:{count: messaging.totalUnread()}"
+          >
             {{ messaging.totalUnread() > 99 ? '99+' : messaging.totalUnread() }}
           </span>
         } @else if (messaging.unreadError()) {
-          <span class="unread-badge unread-error" [attr.title]="messaging.unreadError()">!</span>
+          <span class="unread-badge unread-error" [attr.title]="messaging.unreadError() | translate">!</span>
         }
       </a>
-      <a routerLink="/library/tracks">Bibliothèque &amp; playlists</a>
-      <a routerLink="/profile">Profil</a>
-      <div class="theme-switcher" role="group" aria-label="Choix du thème">
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'dark'"
-          (click)="setTheme('dark')"
-        >
-          Dark
-        </button>
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'light'"
-          (click)="setTheme('light')"
-        >
-          Light
-        </button>
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'grey'"
-          (click)="setTheme('grey')"
-        >
-          Grey
-        </button>
-      </div>
-      <button type="button" (click)="logout()">Déconnexion</button>
+      <a routerLink="/library/tracks" routerLinkActive="active">{{ 'Bibliothèque & playlists' | translate }}</a>
+      <a routerLink="/profile" routerLinkActive="active">{{ 'Profil' | translate }}</a>
+      <button type="button" (click)="logout()">{{ 'Déconnexion' | translate }}</button>
     } @else {
-      <a routerLink="/login">Connexion</a>
-      <a routerLink="/register">Créer un compte</a>
-      <div class="theme-switcher" role="group" aria-label="Choix du thème">
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'dark'"
-          (click)="setTheme('dark')"
-        >
-          Dark
-        </button>
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'light'"
-          (click)="setTheme('light')"
-        >
-          Light
-        </button>
-        <button
-          type="button"
-          class="theme-button"
-          [class.active]="theme() === 'grey'"
-          (click)="setTheme('grey')"
-        >
-          Grey
-        </button>
-      </div>
+      <a routerLink="/login" routerLinkActive="active">{{ 'Connexion' | translate }}</a>
+      <a routerLink="/register" routerLinkActive="active">{{ 'Créer un compte' | translate }}</a>
     }
+    <div class="language-switcher" role="group" [attr.aria-label]="'Langue' | translate">
+      <button
+        type="button"
+        class="language-button"
+        [class.active]="i18n.language() === 'fr'"
+        [attr.aria-pressed]="i18n.language() === 'fr'"
+        (click)="setLanguage('fr')"
+      >FR</button>
+      <button
+        type="button"
+        class="language-button"
+        [class.active]="i18n.language() === 'en'"
+        [attr.aria-pressed]="i18n.language() === 'en'"
+        (click)="setLanguage('en')"
+      >EN</button>
+    </div>
+    <div class="theme-switcher" role="group" [attr.aria-label]="'Choix du thème' | translate">
+      <button
+        type="button"
+        class="theme-button"
+        [class.active]="theme() === 'dark'"
+        [attr.aria-pressed]="theme() === 'dark'"
+        (click)="setTheme('dark')"
+      >{{ 'Sombre' | translate }}</button>
+      <button
+        type="button"
+        class="theme-button"
+        [class.active]="theme() === 'light'"
+        [attr.aria-pressed]="theme() === 'light'"
+        (click)="setTheme('light')"
+      >{{ 'Clair' | translate }}</button>
+      <button
+        type="button"
+        class="theme-button"
+        [class.active]="theme() === 'grey'"
+        [attr.aria-pressed]="theme() === 'grey'"
+        (click)="setTheme('grey')"
+      >{{ 'Gris' | translate }}</button>
+    </div>
   </nav>
 </header>
 

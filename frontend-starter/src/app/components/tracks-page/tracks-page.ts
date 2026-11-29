@@ -4,13 +4,15 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { Track } from '../../shared/models/track.model';
 import { SnackBarComponent } from '../../shared/components/snack-bar/snack-bar';
+import { LocalizedNumberPipe } from '../../shared/pipes/localized-number.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TrackService } from '../../shared/services/track.service';
 import { validateAudioUpload } from '../../shared/services/track-validation';
 
 type SnackBarKind = 'success' | 'error';
 
 @Component({
-  imports: [ReactiveFormsModule, SnackBarComponent],
+  imports: [LocalizedNumberPipe, ReactiveFormsModule, SnackBarComponent, TranslatePipe],
   templateUrl: './tracks-page.html',
   styleUrl: './tracks-page.css',
 })

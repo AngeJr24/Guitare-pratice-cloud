@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,9 +8,11 @@ import { Track } from '../../shared/models/track.model';
 import { AuthService } from '../../shared/services/auth.service';
 import { PlaylistService } from '../../shared/services/playlist.service';
 import { TrackService } from '../../shared/services/track.service';
+import { LocalizedDatePipe } from '../../shared/pipes/localized-date.pipe';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [LocalizedDatePipe, ReactiveFormsModule, TranslatePipe],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.css',
 })
