@@ -1,34 +1,58 @@
-# Music cloud and chat room
+# Guitar Practice Cloud
 
-Guitar Practice Cloud est une application web de partage et de pratique
-musicale. Chaque membre dispose d’une bibliothèque audio personnelle, peut
-organiser ses morceaux en playlists et échanger avec la communauté par des
-publications et une messagerie privée.
+> **Une bibliothèque musicale personnelle qui devient un espace de partage et
+> de collaboration entre musiciens.**
+
+Guitar Practice Cloud est une application web où chaque membre peut importer et
+écouter ses morceaux, les organiser en playlists, publier des contenus
+multimédias et discuter en privé avec la communauté.
+
+Le projet prolonge le travail des TP du cours — authentification, profil et
+bibliothèque audio — vers un réseau social musical. Il conserve les acquis du
+socle Angular et de l’API, tout en ajoutant des usages collaboratifs.
+
+## Ce qui rend le projet original
+
+- **Collaborer sans dupliquer les morceaux.** Les pistes restent dans la
+  bibliothèque de leur propriétaire. Une playlist collaborative peut référencer
+  les morceaux de plusieurs membres ; chaque contributeur peut retirer ses
+  propres ajouts, tandis que le créateur garde la gestion de la playlist.
+- **Choisir précisément qui peut voir et modifier.** Les playlists sont privées,
+  publiques ou collaboratives. Les publications peuvent aussi être publiques
+  ou privées ; les règles d’accès sont vérifiées par l’API, pas seulement par
+  l’interface.
+- **Retrouver rapidement les bonnes personnes et les bons contenus.** La
+  recherche couvre les morceaux et les playlists, et la liste de messagerie
+  met en avant les membres avec lesquels l’activité est la plus récente.
+- **Suivre une vraie conversation.** Les compteurs de messages non lus, la
+  recherche de membres, la fermeture de la conversation affichée et l’insertion
+  d’émojis facilitent les échanges privés.
+- **Rendre l’application plus accessible.** L’interface propose le français et
+  l’anglais, mémorise le choix de langue et adapte les dates et nombres. Les
+  thèmes, l’affichage responsive et les repères de focus clavier complètent
+  l’expérience.
+- **Rendre les opérations visibles et fiables.** L’upload audio indique sa
+  progression lorsqu’elle est disponible et n’annonce 100 % qu’après la
+  confirmation du serveur. L’écoute des pistes protégées passe par une requête
+  authentifiée.
 
 ## Fonctionnalités
 
-- **Comptes et profils** : inscription, connexion, modification du profil et
-  ajout, remplacement ou suppression de la photo de profil. Un lien de
-  réinitialisation permet de retrouver l’accès au compte en cas d’oubli du mot
-  de passe.
-- **Bibliothèque audio personnelle** : import, recherche par titre ou nom de
-  fichier, pagination, écoute protégée et suppression des morceaux.
-- **Playlists** : création, renommage, recherche et suppression. Une playlist
-  peut être privée, publique ou collaborative. La bibliothèque propose aussi
-  une vue « Mes playlists » pour retrouver celles créées par le membre connecté.
-  - *Privée* : visible uniquement par son créateur.
-  - *Publique* : consultable par les membres connectés.
-  - *Collaborative* : les membres connectés peuvent contribuer ; chacun peut
-    retirer ses propres morceaux, tandis que le créateur conserve la gestion
-    complète de la playlist.
-- **Fil social** : publications textuelles et partage de photos ou vidéos,
-  réactions, commentaires et contrôle de visibilité.
-- **Messagerie privée** : conversations entre membres, indicateurs de messages
-  non lus, recherche des membres par nom et actualisation périodique.
+- **Comptes et profils** : inscription, connexion, modification du profil,
+  gestion de la photo et réinitialisation du mot de passe par courriel
+  (configuration SMTP requise).
+- **Bibliothèque audio personnelle** : import de fichiers MP3, WAV, OGG ou M4A,
+  pagination, recherche par titre ou nom de fichier, écoute authentifiée et
+  suppression protégée.
+- **Playlists** : création, renommage, recherche et suppression ; vues
+  « Playlists » et « Mes playlists » ; modes privé, public et collaboratif.
+- **Communauté** : publications textuelles ou avec photos/vidéos, choix de
+  visibilité, réactions et commentaires.
+- **Messagerie privée** : recherche de membres, conversations, messages non
+  lus, classement selon l’activité récente et émojis dans les messages.
 
-Les pistes ajoutées aux playlists restent dans la bibliothèque de leur
-propriétaire : elles ne sont pas copiées. Une piste référencée dans une
-playlist ne peut pas être supprimée avant d’en avoir été retirée.
+Les fichiers audio des publications ne sont pas activés dans le périmètre
+actuel : les morceaux s’écoutent depuis la bibliothèque et les playlists.
 
 ## Technologies
 
@@ -145,8 +169,8 @@ npm test
 npm run build
 ```
 
-Les dernières validations consignées (28 novembre 2026) sont de **45 tests
-backend réussis**, **53 tests frontend réussis** et un **build Angular réussi**.
+Les dernières validations consignées (30 novembre 2026) sont de **46 tests
+backend réussis**, **59 tests frontend réussis** et un **build Angular réussi**.
 Les tests automatisés sont indépendants d’une connexion à MongoDB.
 
 ## Stockage et limites principales
@@ -172,7 +196,8 @@ backend/             API Express, modèles MongoDB et tests backend
 frontend-starter/    Application Angular et tests frontend
 API_CONTRACT.md      Contrat des routes et règles d’accès
 PLAN_DE_TRAVAIL.md   Historique des prompts, tâches et validations
-REPORT.md            Rapport de cadrage rétrospectif et résultats
+REPORT.md            Rapport sur l’origine TP, le projet, les choix et résultats
+RAPPORT_IA_MODELE.md  Rapport d’usage de l’IA sur les TP et le projet libre
 PROJET.md             Présentation du périmètre fonctionnel
 ```
 
@@ -181,8 +206,10 @@ PROJET.md             Présentation du périmètre fonctionnel
 - [PROJET.md](PROJET.md) — vision et périmètre fonctionnel ;
 - [API_CONTRACT.md](API_CONTRACT.md) — routes, formats et autorisations ;
 - [PLAN_DE_TRAVAIL.md](PLAN_DE_TRAVAIL.md) — prompts, tâches et suivi ;
-- [REPORT.md](REPORT.md) — choix d’interface et techniques, découpage et
-  résultats des tests ;
+- [REPORT.md](REPORT.md) — évolution des TP vers le projet, fonctionnalités,
+  choix techniques, plan de travail, prompts et résultats des tests ;
+- [RAPPORT_IA_MODELE.md](RAPPORT_IA_MODELE.md) — démarche d’utilisation de l’IA,
+  travaux par TP, prompts et apprentissages ;
 - [ATLAS_SETUP.md](ATLAS_SETUP.md) — configuration de MongoDB Atlas ;
 - [SUJET_ETUDIANT_TP1.md](SUJET_ETUDIANT_TP1.md),
   [SUJET_ETUDIANT_TP2.md](SUJET_ETUDIANT_TP2.md) et

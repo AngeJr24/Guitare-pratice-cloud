@@ -1,30 +1,49 @@
-# Plan de travail — TP1 / TP2 / TP3
+# Plan de travail — des TP au projet Cloud musical et salon de chat
 
-## Objectif
-Ce fichier sert à garder une trace claire de l’avancement du projet, des validations faites, des prompts IA utilisés, et des étapes restantes. Il permet de reprendre le travail facilement à une prochaine session sans perdre le fil.
+## Objectif du document
 
----
+Ce plan rassemble la progression depuis les TP1, TP2 et TP3 jusqu’au projet
+libre, les principales demandes adressées à l’assistant IA, les décisions
+prises, les validations et les points restant à préparer pour la remise. Les
+résultats intermédiaires sont conservés comme historique ; le dernier bilan
+validé est indiqué séparément ci-dessous.
 
-## État actuel
+## État final vérifié — 30 novembre 2026
 
-### Dernière vérification réussie
-- Date de dernière mise à jour : 2026-11-28.
-- Périmètre actuel : bibliothèque audio personnelle, playlists privées/publiques/collaboratives avec une vue « Mes playlists », profil avec photo, avatars dans la messagerie et le fil social, publications texte/photo/vidéo et messagerie privée.
-- Le retrait des téléchargements communautaires ne supprime pas les fichiers ni les documents historiques déjà présents.
-- Validation automatisée la plus récente : backend 45 tests réussis ; frontend 53 tests réussis.
-- Build Angular : `npm run build` réussi.
-- Diagnostic TypeScript 6.0.3 TS5011 corrigé : `rootDir: "./src"` explicite dans `frontend-starter/tsconfig.app.json` ; `npx tsc -p tsconfig.app.json --pretty false`, build Angular et vérification VS Code réussis.
-- Vérifications manuelles du 2026-11-28 : recherches, visibilité privée/public/collaborative, ajout/retrait collaboratif, upload avec progression, suppression et refus de suppression d’une piste référencée exécutés dans le navigateur.
+- **Origine :** le projet s’appuie sur le socle des TP du cours (authentification,
+  profil, bibliothèque audio et fiabilisation), prolongé en réseau social
+  musical.
+- **Périmètre livré :** comptes et profils, bibliothèque audio, recherche,
+  playlists privées/publiques/collaboratives, publications multimédias,
+  commentaires et réactions aux publications, messagerie privée, émojis dans
+  les messages et interface français/anglais.
+- **Validation automatisée :** backend, `npm test` — 46 tests réussis ; frontend,
+  `npm test` — 15 fichiers et 59 tests réussis ; `npm run build` — réussi.
+- **Vérifications navigateur :** scénarios de recherche, visibilité et
+  contribution collaborative, progression d’upload, suppression protégée,
+  bascule FR/EN persistante et affichage mobile contrôlés. Les détails et les
+  limites sont consignés dans `REPORT.md`.
+- **Mise à jour des documents :** README, rapport de projet, rapport d’usage de
+  l’IA et présent plan harmonisés au 30 novembre.
 
-### À venir
-- Capturer dans DevTools Network une suppression (`DELETE`) et un upload (`POST`) pour le livrable final ; une progression intermédiaire a été observée avec l’automatisation du navigateur.
-- Vérifier dans le navigateur l’ajout, le remplacement et la suppression de la photo de profil.
-- Vérifier l’affichage des avatars dans les conversations et les publications avec deux comptes.
-- Vérifier l’upload et l’affichage d’images/vidéos dans le navigateur.
-- Tester la notification de messages non lus et le passage au statut lu avec deux comptes.
-- Vérifier les droits de lecture des posts privés et des conversations avec deux comptes.
-- Compléter les captures Network de la démonstration finale.
-- Configurer les paramètres SMTP locaux et valider la livraison réelle d’un lien de réinitialisation.
+Les entrées datées plus bas décrivent l’état au moment de chaque étape. Leurs
+anciens nombres de tests ne remplacent pas le bilan final ci-dessus.
+
+## À préparer avant la remise
+
+1. Refaire une courte démonstration finale et s’assurer que les captures
+   Network de l’upload et de la suppression montrent clairement les méthodes
+   (`POST`/`DELETE`), les statuts et, si possible, la progression avant
+   confirmation.
+2. Vérifier les parcours multi-comptes encore requis pour la démonstration,
+   notamment la confidentialité des publications et des conversations.
+3. Si la récupération de mot de passe doit être démontrée, configurer SMTP dans
+   l’environnement local et vérifier la réception réelle du courriel. Les tests
+   automatisés utilisent un transport simulé.
+4. Rejouer les tests backend/frontend et le build si le code change après ces
+   validations.
+5. Préparer l’explication orale des choix techniques et des limites consignées
+   dans `REPORT.md` et `RAPPORT_IA_MODELE.md`.
 
 ---
 
@@ -41,9 +60,12 @@ Ce fichier sert à garder une trace claire de l’avancement du projet, des vali
 - Schéma de flux de connexion créé dans `traces-tp1/schema-flux-connexion-tp1.md`.
 
 ### À revoir / à consolider
-- Vérifier et éventuellement ajouter une capture Network plus propre si nécessaire.
-- Vérifier le wording final du rapport IA pour qu’il soit très lisible pour le professeur.
-- Vérifier la cohérence entre le rapport IA et les fichiers de code réellement créés.
+- Les flux d’authentification et de profil sont documentés dans
+  `RAPPORT_IA_MODELE.md`.
+- Le schéma de connexion est disponible dans
+  `traces-tp1/schema-flux-connexion-tp1.md` et les captures existantes sont
+  conservées dans `captures/`.
+- Vérifier uniquement si le professeur exige une capture Network supplémentaire.
 
 ---
 
@@ -68,9 +90,11 @@ Ce fichier sert à garder une trace claire de l’avancement du projet, des vali
 - La piste est bien lue uniquement dans le contexte autorisé du frontend connecté.
 
 ### À finaliser
-- Captures finales ou preuve visuelle si besoin pour le rendu.
-- Expliquer clairement le mécanisme Blob / ObjectURL pour le rapport.
-- Ajouter les traces IA correspondantes dans le rapport IA.
+- Le fonctionnement `Blob` / `ObjectURL`, la pagination et l’upload authentifié
+  sont expliqués dans `RAPPORT_IA_MODELE.md`.
+- Des captures de pagination, de lecture et d’upload sont présentes dans
+  `captures/`. Vérifier leur lisibilité et leur adéquation avec les consignes
+  finales du professeur.
 
 ---
 
@@ -104,10 +128,11 @@ Le backend fourni reste inchangé pour les missions obligatoires. Consulter `SUJ
 - À la première lecture du sujet, aucun changement TP3 ni aucune validation TP3 n’étaient encore déclarés (historique).
 
 ### Prochaines étapes
-1. Vérifier dans le navigateur la confirmation, l’état en cours, le SnackBar et la disparition après suppression ; garder une preuve Network.
-2. Vérifier l’upload réel dans le navigateur/Network, dont l’événement de progression et la réponse `201`.
-3. Compléter la preuve Network avec les méthodes `POST`/`DELETE` visibles et si possible une capture de progression avant 100 %.
-4. Compléter le rapport IA avec les résultats et preuves des vérifications manuelles.
+- Les missions de suppression, de progression d’upload et de tests ciblés sont
+  implémentées et leurs résultats sont consignés dans `RAPPORT_IA_MODELE.md`.
+- Une capture combinant upload et suppression existe. Pour la preuve finale,
+  vérifier si les méthodes `POST`/`DELETE` et une progression intermédiaire
+  doivent être rendues plus visibles.
 
 ---
 
@@ -238,31 +263,38 @@ ci-dessus décrivent l’historique de travail et non le comportement actuel.
 - “Fais moi les test necessaires avec les détails expliquer et nos fichier plan de travail et rapport mis à jour”
 
 ### Playlists — 2026-11-17
-- “playlist mais je t'explique”
-- “1-Implémente la notion de playlist, chaque utilisateur pourra créer une playlist et y ajouter les sons déjà uploadés dans sa base personnelle, il pourra définir un nom pour sa playlist, et la supprimer ou ajouter un son a n'importe quel moment. 2- Il peut décider de la rendre privé (visible par lui seul), public (visible par tous le monde en mode consultation écoute simple) ou en mode collaboratif(c'est à dire public pour tous les user et en plus chaque user connecté pourra lui aussi ajouter des sons à la playlist) 3- Pour le mode collaboratif, le créateur seul aura le droit de supprimer la playlist définitivement et chaque utilisateur est libre de retirer le son qu'il a lui même uploadé 4- Mets à jour notre fichier plan de travail en notant chaque prompt et mettre les acti”
-- La fin de ce prompt étant tronquée, la mise à jour du journal consigne les actions effectivement réalisées et les validations, sans compléter la demande manquante par supposition.
+- Extrait de la demande : « Implémente la notion de playlist […] chaque utilisateur pourra ajouter les sons déjà uploadés dans sa base personnelle […] privé, public ou collaboratif […] le créateur seul aura le droit de supprimer la playlist définitivement et chaque utilisateur est libre de retirer le son qu'il a lui-même uploadé. »
 - “1- J'ai crée une playlist avec un premier utilisateur, je l'ai rendu public mais les autres utilisateurs ne la voit pas. 2-De la même manière qu'on a disposé dans l'onglet fil social les différentes fenêtres, faisons pareil aussi avec les deux onglets bibliothèque et playlist faisons un seul titre dans la barre de navigation et quand on va cliquer dessus on aura une page ou on pourra consulter les deux à l'image de la disposition de fil social”
+
+### Compléments — présentation et expérience utilisateur
+- « Fais moi des propositions de noms plus originaux pour le projet »
+- « On va peaufiner un peu la messagerie […] la liste […] ordonnée non pas par ordre alphabétique mais par ordre de discussion […] un peu comme sur whatapps »
+- « Il faudrait aussi que quand la personne t'ecrive elle passe en tête de liste […] un bouton pour te permettre de sortir de la discussion. Enlève le truc de réaction ça ne fait pas beau. »
+- « Peut-on ajouter dans la messagerie la possibilité de mettre des emojis dans les messages ? »
+- « On va ameliorer la page de connxion […] pouvoir voir le mot de passe qu'il saisit avec l'oeil qu'on peut cacher ou mettre a decouvert »
+- « Selon toi le design de mon site est propre ? Penses-tu qu'il y'a des trucs à ameliorer encore ? »
+- « Par rapport à la langue on va donne la possibilité à l'utilisateur d'afficher le site selon la langue qu'il veut […] français et anglais de base […] aussi des modifs du design […] »
+
+### Compléments — préparation de la remise
+- « Le prof a demandé à ce que le readme soit : Soigner et doit présenter le projet et ses points les plus originaux »
+- « […] le fichier report.md devrait contenir le travail effectué […] les choix techniques, les fonctionnalités implémentées, les résultats des tests […] le plan de travail adopté, les prompts utilisés et autres »
+- « Arrange aussi le rapport_Ia modele et le plan de travail pour que je puisse avoir un rendu propre final à envoyer au prof pour que tout soit clean »
 
 ---
 
 ## Tâches manuelles restantes
 
-- [x] Ouvrir le navigateur et tester le flux TP2 de bout en bout.
-- [x] Vérifier le Network pour la pagination et l’upload.
-- [x] Vérifier la lecture audio en mode Blob / ObjectURL.
-- [ ] Préparer les captures finales si nécessaires.
-- [x] Finaliser le rapport IA TP2 avec les preuves de validation.
-- [x] Lire le sujet TP3 et relever l’état initial des missions dans le code.
-- [x] Compléter la suppression avec état en cours, notifications et gestion d’erreur.
-- [x] Fournir une capture Network combinant upload et suppression.
-- [ ] Rendre les méthodes `POST`/`DELETE` visibles dans Network et capturer la progression avant la réponse finale.
-- [x] Ajouter l’affichage de progression de l’upload, le verrouillage des contrôles et la confirmation `201` avant 100 %.
-- [ ] Vérifier l’upload réel dans le navigateur/Network et conserver une preuve.
-- [x] Ajouter au moins trois tests frontend ciblés, indépendants du backend.
-- [x] Exécuter `npm test` (3 fichiers, 9 tests) et `npm run build`.
-- [x] Exécuter les tests backend disponibles : 2 tests réussis.
-- [ ] Compléter les preuves Network détaillées de suppression et d’upload progressif.
-- [ ] Compléter le rapport IA TP3 avec les résultats des vérifications manuelles.
+- [ ] Vérifier que les captures Network finales montrent les méthodes `POST` et
+  `DELETE`, les statuts et, si possible, une progression avant la confirmation.
+- [ ] Effectuer les scénarios multi-comptes que le professeur souhaite voir en
+  démonstration, notamment la confidentialité des publications et des messages.
+- [ ] Configurer SMTP et tester la réception réelle d’un lien uniquement si cette
+  fonctionnalité fait partie de la démonstration demandée.
+- [ ] Faire la relecture finale des documents et des captures avant l’envoi.
+
+Les validations automatisées à jour sont indiquées dans « État final vérifié »
+en tête du document. Les anciennes cases et les nombres associés aux étapes
+intermédiaires ont été retirés afin de ne pas être confondus avec le bilan final.
 
 ---
 
@@ -276,13 +308,15 @@ ci-dessus décrivent l’historique de travail et non le comportement actuel.
 
 ## Projet libre — Communauté musicale (Scrum)
 
-### Vision produit
+### Vision produit — périmètre actuel
 Faire évoluer Guitar Practice Cloud en une communauté ouverte à tous les styles
 de musique, et pas seulement à la guitare. Les membres pourront partager des
-publications textuelles et audio, découvrir celles des autres et échanger autour
-de la musique. Le nom et l’identité visuelle du projet seront choisis plus tard.
+publications textuelles et multimédias, organiser des pistes en playlists et
+échanger autour de la musique. L’interface actuelle est identifiée comme
+Guitar Practice Cloud et propose le français et l’anglais. La publication
+d’audio communautaire n’est pas activée dans le périmètre actuel.
 
-### Décisions prises le 2026-10-14
+### Décisions initiales prises le 2026-10-14 (historique)
 - Chaque personne doit avoir un compte pour accéder à la communauté et interagir.
 - Les publications pourront contenir du texte, un audio, ou les deux.
 - Une publication pourra être publique ou privée.
@@ -313,19 +347,17 @@ de la musique. Le nom et l’identité visuelle du projet seront choisis plus ta
 - Les erreurs sont affichées clairement et aucune fonctionnalité existante ne régresse.
 - Le contrat API et le rapport IA sont mis à jour si la fonctionnalité les concerne.
 
-### Backlog produit priorisé
+### État final des fonctionnalités du projet libre — 30 novembre 2026
 
-| Ordre | Fonctionnalité | Critères d’acceptation résumés | État |
-|---|---|---|---|
-| 1 | Fil social multimédia | Un membre publie texte, piste personnelle, photos ou vidéos ; les droits de lecture sont contrôlés. | Implémenté côté API et Angular ; tests automatisés réussis, parcours navigateur restant |
-| 2 | Gestion et visibilité des publications texte | L’auteur modifie ou supprime son post et choisit public/privé ; les autres ne voient que les posts publics. | Implémenté ; tests automatisés et parcours navigateur de l’auteur OK ; isolation à confirmer avec deux comptes |
-| 3 | Messagerie privée | Choisir un membre, charger l’échange entre les deux participants et envoyer un texte. | Implémenté côté API et Angular ; test multi-comptes restant |
-| 4 | Likes | Un membre peut aimer puis retirer son like ; le compteur et son état sont cohérents. | À faire |
-| 5 | Commentaires | Un membre peut lire et ajouter un commentaire sur un post auquel il a accès. | À faire |
-| 6 | Identité et présentation | Choisir un nom, adapter l’identité de l’application et préparer une démonstration complète. | À faire |
-| 7 | Playlists privées, publiques et collaboratives | Créer, renommer et supprimer une playlist, ajouter une piste personnelle et appliquer les droits de visibilité et de contribution. | Implémenté côté API et Angular ; tests automatisés réussis, validation navigateur à faire |
+| Domaine | Fonctionnalités présentes | État |
+|---|---|---|
+| Bibliothèque audio | Import, lecture authentifiée, pagination, recherche et suppression protégée. | Implémenté et testé. |
+| Playlists | Gestion, recherche, trois visibilités, contributions collaboratives et vue « Mes playlists ». | Implémenté ; règles d’accès testées. |
+| Fil social | Publications texte et photo/vidéo, visibilité, modification/suppression, réactions et commentaires. | Implémenté ; la publication d’audio communautaire est désactivée. |
+| Messagerie | Conversations privées, recherche des membres, tri par activité récente, compteurs non lus, fermeture d’affichage et émojis dans le texte. | Implémenté ; actualisation périodique des données. |
+| Compte et présentation | Profil, photo, récupération du mot de passe, thèmes, français/anglais, formats localisés et adaptation mobile. | Implémenté ; livraison SMTP réelle à valider si exigée. |
 
-### Incrément 1 — Fil et publications texte (audio reporté au prochain Scrum)
+### Incrément 1 — Fil et publications texte (historique du cadrage initial)
 **Objectif produit corrigé le 2026-10-14 :** un membre connecté peut publier du
 texte seul, un audio seul, ou les deux. Il faut fournir au moins l’un des deux.
 Le fil affiche l’auteur et la date, et permet d’écouter l’audio. L’audio doit
@@ -417,3 +449,40 @@ le document dans MongoDB et ne peut être annulée.
 - Le formulaire de publication présente maintenant le choix explicite « Un texte », « Un audio » ou « Un audio accompagné d’un texte ».
 - Les posts audio ne peuvent utiliser qu’un audio importé par l’auteur dans « Mes tracklists » ; contrôle appliqué dans le frontend et vérifié à nouveau par l’API, avec compatibilité des anciens uploads.
 - Contrat API et libellés des écrans précisés en conséquence.
+
+### Mise à jour de clôture — 2026-11-29 au 2026-11-30
+
+**Messagerie et confort de connexion**
+- Classement des membres selon l’activité récente de la conversation, avec
+  rafraîchissement périodique des compteurs et des conversations.
+- Possibilité de fermer la conversation affichée sans effacer l’historique ;
+  insertion d’émojis dans le texte des messages.
+- Les réactions aux messages ont été retirées à la demande. Les réactions aux
+  publications sont conservées comme fonctionnalité distincte.
+- Ajout du contrôle accessible pour afficher ou masquer le mot de passe à la
+  connexion.
+
+**Langue et présentation**
+- Choix français/anglais mémorisé dans le navigateur, avec mise à jour de la
+  langue du document, des dates et des nombres.
+- Traduction des principaux écrans et de leurs libellés, états et messages.
+- Ajustements de navigation, d’affichage mobile et de focus clavier.
+- Vérification navigateur : bascule en anglais conservée après rechargement ;
+  à 390 px, la page de connexion ne présente pas de débordement horizontal.
+
+**Documents et validation**
+- README enrichi pour présenter l’origine TP, le produit et ses fonctionnalités
+  distinctives.
+- `REPORT.md`, `RAPPORT_IA_MODELE.md` et ce plan harmonisés pour la remise.
+- Backend `npm test` : **46 tests réussis**.
+- Frontend `npm test` : **15 fichiers, 59 tests réussis**.
+- Frontend `npm run build` : **réussi**.
+- SMTP réel et dernières captures Network restent à vérifier si requis pour la
+  démonstration finale.
+
+**Prompts de cette étape**
+- « Il faudrait aussi que quand la personne t'ecrive elle passe en tête de liste […] un bouton pour te permettre de sortir de la discussion. Enlève le truc de réaction ça ne fait pas beau. »
+- « Peut-on ajouter dans la messagerie la possibilité de mettre des emojis dans les messages ? »
+- « […] pouvoir voir le mot de passe qu'il saisit avec l'œil qu'on peut cacher ou mettre à découvert […] »
+- « Par rapport à la langue on va donne la possibilité à l'utilisateur d'afficher le site selon la langue qu'il veut […] français et anglais de base […] »
+- « Le prof a demandé à ce que le readme soit : Soigner et doit présenter le projet et ses points les plus originaux »

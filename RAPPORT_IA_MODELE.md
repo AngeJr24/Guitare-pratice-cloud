@@ -1,24 +1,50 @@
-# Rapport d’usage de l’IA - TP1, TP2 et plan TP3
+# Rapport d’usage de l’IA — TP1, TP2, TP3 et projet libre
 
 ## 1. Présentation générale
 
-Ce rapport a pour objectif de restituer clairement le travail que j’ai réalisé seul dans le cadre des TPs Angular + API Express.
+Ce rapport retrace le travail réalisé à partir des TP Angular et API Express,
+puis son prolongement en projet libre. L’assistant IA a servi d’outil d’analyse,
+de conception et d’aide à la programmation ; les choix et les résultats ont
+été vérifiés dans le code, par les tests, le build et des parcours navigateur
+lorsque ceux-ci étaient disponibles.
 
-Il est structuré par TP afin de faciliter la lecture pour le professeur et de montrer :
-- le contexte du projet ;
-- l’objectif cible du TP ;
-- les actions réellement menées ;
-- les fichiers modifiés ;
-- les vérifications effectuées ;
-- les notions techniques maîtrisées ;
-- les preuves de validation.
+Les sections datées décrivent l’état du projet au moment du TP ou de la session
+correspondante. Les comptes rendus intermédiaires et leurs nombres de tests
+sont conservés comme historique ; le bilan final ci-dessous fait foi pour la
+version actuelle.
 
-La règle de travail a été de privilégier une logique de vérification : les idées proposées par l’IA n’étaient acceptées que si elles étaient cohérentes avec le sujet, le contrat API, les conventions du dépôt et les résultats de compilation.
+## Synthèse finale — 30 novembre 2026
 
-## Mise à jour de session — 2026-10-29 (périmètre actuel)
+Le projet est parti des sujets du professeur : authentification et profil
+(TP1), bibliothèque audio, pagination et lecture authentifiée (TP2), puis
+fiabilisation de l’upload, suppression et tests (TP3). Ce socle a ensuite été
+prolongé en Guitar Practice Cloud, une application de partage musical avec
+playlists collaboratives, publications, messagerie et interface bilingue.
 
-Le produit devient un réseau social musical qui conserve la bibliothèque audio
-personnelle déjà présente :
+- **Fonctionnalités actuelles :** comptes et profils, récupération de mot de
+  passe, bibliothèque audio, playlists privées/publiques/collaboratives,
+  recherche, fil social textuel et multimédia, réactions/commentaires aux
+  publications, messagerie privée, émojis dans les messages, choix français ou
+  anglais et améliorations d’accessibilité.
+- **Choix importants :** séparation composants/services/API, règles d’accès
+  vérifiées côté serveur, lecture audio authentifiée par `Blob` et
+  `ObjectURL`, progression d’upload confirmée par la réponse serveur, tests
+  frontend/backend reproductibles.
+- **Résultats au 30 novembre 2026 :** backend, **46 tests réussis** ; frontend,
+  **15 fichiers et 59 tests réussis** ; build Angular, **réussi**.
+- **Limites déclarées :** l’envoi SMTP réel et les captures Network finales
+  montrant sans ambiguïté `POST`/`DELETE` restent à vérifier si exigés pour la
+  démonstration. La publication d’audio communautaire n’est pas activée dans
+  le périmètre actuel.
+
+Le détail du cadrage et du périmètre est résumé dans [REPORT.md](REPORT.md) ;
+le suivi chronologique et les prompts se trouvent dans
+[PLAN_DE_TRAVAIL.md](PLAN_DE_TRAVAIL.md).
+
+## État du projet au 2026-10-29 (historique)
+
+À cette date, le périmètre a évolué vers un réseau social musical qui conserve
+la bibliothèque audio personnelle déjà présente :
 - les membres publient du texte, un morceau déjà importé, des photos ou des
   vidéos ; les pièces jointes sont stockées côté serveur et servies après
   vérification de l’authentification et de la visibilité ;
@@ -617,45 +643,45 @@ Un test d’intégration vérifie plusieurs parties branchées ensemble, par exe
 
 ---
 
-## 2. Conclusion générale
+## 2. Bilan des TP1-TP3
 
-Le travail accompli m’a permis de progresser dans la compréhension de plusieurs notions centrales du développement web full stack :
-- architecture front-end ;
-- appels HTTP ;
-- JWT ;
-- route protection ;
-- formulaire réactif ;
-- fichier upload ;
-- lecture audio sécurisée ;
-- validation côté client ;
-- vérification de code par build et tests.
+Les TP ont permis de travailler progressivement l’architecture frontend/API,
+l’authentification JWT, les formulaires réactifs, l’upload, la lecture audio
+authentifiée, la validation côté client et la vérification par tests et build.
 
-L’IA a été utilisée comme aide à l’analyse, à la structuration du projet et à la validation du code, mais les décisions finales ont toujours été contrôlées dans le cadre du contrat API, des consignes du dépôt et des résultats de vérification.
+L’IA a servi d’aide à l’analyse, à la structuration et au développement. Les
+propositions ont été confrontées aux sujets, au contrat API, aux conventions du
+dépôt et aux résultats observés. Le projet libre et son état final sont décrits
+dans la synthèse au début de ce rapport et dans la section suivante.
 
 ---
 
-## 3. Éléments de preuve à conserver
+## 3. Éléments de preuve
 
-- build frontend réussi ;
-- tests sur la validation audio passés ;
-- lecture du contrat API et des routes ;
-- vérification fonctionnelle des flux d’authentification et d’audio ;
-- traces écrites dans ce rapport pour expliquer clairement les actions réalisées.
+- [Capture du flux TP1](captures/tp1-login.png).
+- [Capture Network de l’authentification](captures/Capture%20network%20requete%20d'authentification.png).
+- [Capture Network de la pagination](captures/capture%20Network%20de%20la%20pagination.png).
+- [Démonstration de la lecture audio authentifiée](captures/D%C3%A9monstration%20de%20la%20lecture%20audio%20authentifi%C3%A9e.mp4).
+- [Capture Network combinant upload et suppression](captures/Capture%20d'ecran%20network%20d'un%20upload%20et%20d'une%20suppression.png).
+- Résultats finaux des tests et du build : voir la synthèse en tête du rapport.
 
-Cette structure est pensée pour être lisible par un enseignant ou un correcteur : elle montre le chemin intellectuel, les décisions prises, et les preuves concrètes de validation.
+La capture combinée montre l’état final et les statuts, mais ne rend pas les
+méthodes HTTP suffisamment lisibles et ne montre pas de progression
+intermédiaire. Si le sujet exige une preuve Network détaillée, produire une
+capture complémentaire avec les méthodes et les statuts visibles.
 
 ---
 
 ## Projet libre — Conception Scrum de la communauté musicale
 
-### Contexte et objectif
+### Contexte et périmètre actuel
 Après les trois TP, le projet a été réorienté vers une communauté musicale
-accessible à tous les passionnés, sans la limiter aux guitaristes. La base
-existante (comptes, authentification, bibliothèque et stockage audio) sera
-conservée et enrichie progressivement. Le nom du projet sera choisi dans une
-étape ultérieure.
+accessible à tous les passionnés, sans la limiter aux guitaristes. La base des
+TP (comptes, authentification, bibliothèque et stockage audio) a été conservée
+et enrichie progressivement. Le nom affiché dans l’application est désormais
+Guitar Practice Cloud. L’état fonctionnel final est résumé en tête du rapport.
 
-### Décisions de produit retenues
+### Décisions initiales de produit — 2026-10-14 (historique)
 - L’accès à la communauté et aux interactions nécessite un compte.
 - Une publication peut contenir un texte seul, un fichier audio seul, ou les deux ;
   il faut fournir au moins l’un des deux.
@@ -701,9 +727,9 @@ communauté musicale généraliste, puis organiser et implémenter le projet
 progressivement en Scrum, avec tests et mise à jour des documents après chaque
 fonctionnalité.
 
-### Incrément 1 — Fil multimédia et publication (en cours)
+### Incrément 1 — Fil multimédia et publication (cadrage initial, historique)
 
-#### Objectif et limites
+#### Objectif initial
 Permettre aux membres connectés de lire un fil commun chronologique et paginé,
 puis de publier du texte seul, un audio seul, ou les deux. Au moins l’un des
 deux doit être fourni. Une publication affiche son auteur et sa date et permet
@@ -720,7 +746,8 @@ les commentaires ne font pas partie de cet incrément.
 - Ajout d’une page Angular de fil, d’un formulaire de publication et d’un service
   HTTP dédié ; la route communautaire devient la destination après connexion et
   inscription. La bibliothèque TP demeure accessible séparément.
-- Conservation du nom actuel du projet en attendant une décision de branding.
+- À cette date, le nom de l’application n’était pas encore arrêté ; il a depuis
+  été fixé à Guitar Practice Cloud.
 
 #### Vérifications automatisées de la partie texte
 - Backend : `npm --prefix backend test` — 5 tests réussis. La suite vérifie
@@ -759,16 +786,14 @@ et un audio accompagné de texte, et a confirmé la règle « texte seul, audio 
 ou les deux ». La partie texte existante est conservée, mais l’incrément 1 n’est
 pas terminé tant que l’audio et l’écoute ne sont pas ajoutés.
 
-#### État et suite
-La publication textuelle fonctionne maintenant dans le navigateur et sa
-persistance est confirmée pour la base configurée. Les tests automatisés
-réussis couvrent actuellement la partie texte et les contrats HTTP associés ;
-ils ne prouvent pas encore l’upload ni la lecture d’un audio dans une
-publication. La prochaine tâche est d’étendre le modèle,
-l’endpoint de publication, le fil et les tests pour l’audio. Il faudra ensuite
-vérifier le parcours complet dans le navigateur avec MongoDB. L’incrément 2
-(confidentialité publique/privée) a depuis été implémenté et est documenté
-ci-dessous.
+#### Résultat de l’incrément initial
+La publication textuelle et sa persistance ont été vérifiées dans le navigateur.
+À cette étape, le cadrage prévoyait d’étendre les publications à l’audio ; ce
+choix a ensuite été révisé. Dans le périmètre actuel, l’audio communautaire
+n’est pas activé : les membres écoutent leurs morceaux depuis leur bibliothèque
+et les playlists. La confidentialité publique/privée, les réactions et les
+commentaires ont depuis été implémentés et sont documentés dans les sections
+historiques correspondantes.
 
 ### Incrément 2 — Gestion des publications textuelles (2026-10-14)
 
@@ -894,3 +919,89 @@ sélecteur et la publication audio seule à partir d’un upload personnel.
 Validation exécutée après ce correctif : backend, 12 tests réussis ; frontend
 ciblé, 18 tests réussis ; build Angular réussie. Le parcours réel dans le
 navigateur reste à confirmer.
+
+---
+
+## Mise à jour finale du projet libre — 30 novembre 2026
+
+Cette section complète les comptes rendus historiques ci-dessus. Elle décrit le
+périmètre arrivé à maturité après les premiers incréments du projet libre ; les
+anciens nombres de tests restent des résultats datés et ne remplacent pas le
+bilan final.
+
+### Évolution depuis le socle des TP
+
+Le parcours a commencé par les objectifs des sujets du professeur :
+authentification/profil (TP1), bibliothèque audio (TP2), puis fiabilisation et
+tests (TP3). Les fonctionnalités ont ensuite été étendues à la communauté
+musicale Guitar Practice Cloud. Les choix ont été réalisés progressivement à
+partir des demandes d’usage, en préservant les responsabilités des composants,
+services et routes API.
+
+### Compléments fonctionnels demandés
+
+- **Playlists** : modes privé, public et collaboratif, recherche et vue « Mes
+  playlists ». Un collaborateur peut ajouter ses propres pistes et retirer sa
+  contribution ; le créateur conserve la gestion complète. Les morceaux restent
+  dans la bibliothèque de leur propriétaire.
+- **Recherche** : recherche de pistes dans toute la bibliothèque et recherche
+  des playlists et de leurs pistes.
+- **Messagerie** : recherche de membres, contacts ordonnés selon l’activité
+  récente, compteurs de messages non lus, fermeture de l’affichage d’une
+  conversation sans effacer l’historique et insertion d’émojis. Les réactions
+  aux messages ont été retirées à la demande ; les réactions de publications
+  demeurent distinctes.
+- **Compte et interface** : récupération du mot de passe par courriel avec
+  jeton à usage unique et hashé côté serveur ; bouton afficher/masquer le mot de
+  passe ; choix FR/EN mémorisé, traduction des écrans et formats localisés.
+  Des améliorations responsive, de navigation et de focus clavier ont également
+  été apportées.
+- **Périmètre du fil** : les publications texte et photo/vidéo, leur
+  visibilité, leurs réactions et leurs commentaires sont conservés. La
+  publication d’audio communautaire et la copie/téléchargement de pistes depuis
+  les publications ne font pas partie du périmètre actuel.
+
+### Prompts complémentaires utilisés
+
+- « Je viens de constater un souci et on doit le corriger : Lorsqu'une playlist
+  a été défini collaborative par un user il faut que les autres quand il
+  viennent sur la playlist ils aient la possibilité d'ajouter des sons eux
+  aussi »
+- « Pour la partie messagerie ajoute aussi la possibilité pour un utilisateur
+  de pouvoir rechercher le nom de la personne avec qui il souhaite converser. »
+- « Si un user oublie son mot de passe on doit lui donner la possibilité de le
+  reinitialiser et de le changer afin d'avoir de nouveau accès à son compte. »
+- « Fais moi des propositions de noms plus originaux pour le projet »
+- « Il faudrait aussi que quand la personne t'ecrive elle passe en tête de
+  liste […] un bouton pour te permettre de sortir de la discussion. Enlève le
+  truc de réaction ça ne fait pas beau. »
+- « Peut-on ajouter dans la messagerie la possibilité de mettre des emojis dans
+  les messages ? »
+- « On va ameliorer la page de connxion donne la possibilité à l'utilisateur
+  de pouvoir voir le mot de passe qu'il saisit avec l'oeil qu'on peut cacher ou
+  mettre a decouvert »
+- « Selon toi le design de mon site est propre ? Penses-tu qu'il y'a des trucs à
+  ameliorer encore ? »
+- « Par rapport à la langue on va donne la possibilité à l'utilisateur
+  d'afficher le site selon la langue qu'il veut […] français et anglais de base
+  […] aussi des modifs du design […] »
+- « Le prof a demandé à ce que le readme soit : Soigner et doit présenter le
+  projet et ses points les plus originaux »
+
+Les autres demandes et l’ordre chronologique sont conservés dans
+`PLAN_DE_TRAVAIL.md`.
+
+### Vérifications finales
+
+- Backend : `npm test` — **46 tests réussis, aucun échec**.
+- Frontend : `npm test` — **15 fichiers, 59 tests réussis**.
+- Frontend : `npm run build` — **réussi**.
+- Navigateur : le changement vers l’anglais a persisté après rechargement ; la
+  page de connexion a été vérifiée à 390 px sans débordement horizontal.
+- Des scénarios multi-comptes, d’upload, de recherche et de visibilité sont
+  détaillés dans `PLAN_DE_TRAVAIL.md`. La capture Network actuelle de l’upload
+  et de la suppression ne montre pas de façon parfaitement lisible les
+  méthodes HTTP et une progression intermédiaire ; compléter la preuve si elle
+  est exigée.
+- Aucun courriel réel de réinitialisation n’a été envoyé pendant ces
+  validations ; le transport SMTP des tests est simulé.
