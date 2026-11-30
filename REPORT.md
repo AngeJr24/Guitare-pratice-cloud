@@ -217,17 +217,12 @@ décrits plus en détail dans `PLAN_DE_TRAVAIL.md`.
 
 ## 8. Limites et éléments à finaliser avant la remise
 
-- Faire une dernière démonstration dans le navigateur des parcours demandés par
-  le professeur et conserver les captures Network nécessaires, notamment pour
-  l’upload et la suppression.
 - Vérifier les parcours multi-comptes qui restent pertinents pour la version
   finale, notamment les accès aux publications privées et aux conversations.
 - Le transport SMTP est testé avec un transport simulé ; un envoi réel de
   réinitialisation n’a pas été validé dans cette série de tests.
 - Refaire tests et build après tout changement de code avant la remise.
-- Préparer l’explication orale : séparation composant/service/API, contrôle
-  serveur des droits, `Blob`/`ObjectURL`, progression d’upload, et différence
-  entre tests unitaires et tests d’intégration.
+- Préparer la phase orale.
 
 ## 9. Documents de référence
 
