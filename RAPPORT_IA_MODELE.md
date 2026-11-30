@@ -600,11 +600,6 @@ Les scénarios pagination, échec d’upload et suppression/actualisation répon
 - `backend/npm test` : 2 tests réussis (health sans dépendance à MongoDB et schémas Mongoose).
 - Les tests ne vérifient pas que le serveur a effectivement écrit un fichier : ils vérifient le comportement du frontend face aux événements et réponses simulés. L’upload réel reste à vérifier dans le navigateur avec la requête `POST`, ses événements et le `201`.
 
-### Évaluation de la capture Network fournie
-
-La capture [captures/Capture d'ecran network d'un upload et d'une suppression.png](captures/Capture%20d'ecran%20network%20d'un%20upload%20et%20d'une%20suppression.png) est une bonne preuve de l’état final : l’interface affiche « Piste ajoutée avec succès » et « Enregistrement confirmé par le serveur : 100 % » ; Network affiche une réponse `201`, une réponse `204` sur une requête nommée par identifiant, puis des réponses `200` pour le rechargement de la liste.
-
-Cette capture étaye fortement le succès de l’upload et de la suppression. Elle ne montre cependant pas les détails des lignes sélectionnées : la méthode HTTP n’est pas affichée dans le tableau, et l’on ne voit pas de pourcentage intermédiaire pendant le transfert. Pour une preuve sans ambiguïté répondant au sujet, compléter avec le panneau Headers/General d’une requête `POST /api/tracks` (méthode et statut `201`), celui du `DELETE /api/tracks/:id` (méthode et statut `204`), et idéalement une capture pendant que la progression est inférieure à 100 %. La capture actuelle ne permet pas d’affirmer que cette progression intermédiaire a été observée manuellement.
 
 ### Démarche restante
 1. Compléter la preuve Network avec les méthodes et statuts visibles pour le `DELETE` et le `POST`.
@@ -653,22 +648,6 @@ L’IA a servi d’aide à l’analyse, à la structuration et au développement
 propositions ont été confrontées aux sujets, au contrat API, aux conventions du
 dépôt et aux résultats observés. Le projet libre et son état final sont décrits
 dans la synthèse au début de ce rapport et dans la section suivante.
-
----
-
-## 3. Éléments de preuve
-
-- [Capture du flux TP1](captures/tp1-login.png).
-- [Capture Network de l’authentification](captures/Capture%20network%20requete%20d'authentification.png).
-- [Capture Network de la pagination](captures/capture%20Network%20de%20la%20pagination.png).
-- [Démonstration de la lecture audio authentifiée](captures/D%C3%A9monstration%20de%20la%20lecture%20audio%20authentifi%C3%A9e.mp4).
-- [Capture Network combinant upload et suppression](captures/Capture%20d'ecran%20network%20d'un%20upload%20et%20d'une%20suppression.png).
-- Résultats finaux des tests et du build : voir la synthèse en tête du rapport.
-
-La capture combinée montre l’état final et les statuts, mais ne rend pas les
-méthodes HTTP suffisamment lisibles et ne montre pas de progression
-intermédiaire. Si le sujet exige une preuve Network détaillée, produire une
-capture complémentaire avec les méthodes et les statuts visibles.
 
 ---
 

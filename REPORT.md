@@ -215,14 +215,10 @@ pas de connexion à MongoDB.
 Les scénarios de démonstration multi-comptes, statuts HTTP et nettoyage sont
 décrits plus en détail dans `PLAN_DE_TRAVAIL.md`.
 
-## 8. Limites et éléments à finaliser avant la remise
-
-- Vérifier les parcours multi-comptes qui restent pertinents pour la version
-  finale, notamment les accès aux publications privées et aux conversations.
+## 8. Limites 
 - Le transport SMTP est testé avec un transport simulé ; un envoi réel de
   réinitialisation n’a pas été validé dans cette série de tests.
-- Refaire tests et build après tout changement de code avant la remise.
-- Préparer la phase orale.
+
 
 ## 9. Documents de référence
 
